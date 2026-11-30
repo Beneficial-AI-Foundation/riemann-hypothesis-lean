@@ -66,3 +66,16 @@ the full argument. The [review record](harness/reviews/FiniteIndexSemisimpleSket
 retains the answer, input, and event log. This supports informal
 reconstructibility, subject to the same filesystem-isolation limitation as the
 first pilot.
+
+## Third target: datum-span membership
+
+The [two-round loop record](harness/runs/GlobalTheory_SquareAgree_mem_kerPD_20261127T105607Z/run.json)
+targets `GlobalTheory.SquareAgree.mem_kerPD`. The first candidate was rejected
+by an overly narrow gap-format validator; it used LaTeX `enumerate` items
+instead of `\paragraph` headings. The validator now accepts both. The second
+candidate has 257 words and two gaps. Its LaTeX compiled, and the
+[independent informal review](harness/reviews/GlobalTheory_SquareAgree_mem_kerPD_20261127T105607Z_round_02_20261127T105729Z/assessment.md)
+proved both gaps and closed the span-induction argument. The proof sketch uses
+the imported `isDatum_linear` theorem as an allowed prerequisite, matching the
+target's Lean proof. Filesystem isolation retains the limitation described
+above.

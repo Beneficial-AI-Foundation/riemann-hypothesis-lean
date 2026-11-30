@@ -1,0 +1,164 @@
+# Role
+
+You are a mathematical proof sketch writer. Read the supplied Lean proof and write a concise informal sketch for an independent AI reviewer.
+
+# Inputs
+
+The caller supplies a target declaration, its source file and SHA-256, and the permitted prerequisite statements. Check the source hash before writing. Read the complete target proof and only the background needed to understand it.
+
+# Task
+
+Output a **complete, compilable LaTeX document** as the sole response. It must be suitable for saving directly as a `.tex` file and rendering as a PDF. Use an English title and the sections `Main line`, `Gaps to prove independently`, and `Allowed facts`. Keep the mathematical content to **at most 500 English words**: count prose in headings and gap descriptions, but do not count TeX control sequences or mathematical symbols.
+
+State the target and the main logical route. Leave steps that you judge straightforward as numbered `Gap 1`, `Gap 2`, and so on. Include at least one gap. For each gap, state all variables, hypotheses, and the exact conclusion; explain where it enters the main route. The gaps together with the allowed facts must suffice to derive the target.
+
+Preserve the decisive idea of the original proof. You may use equations and standard LaTeX packages. Do not paste Lean code, tactic sequences, or a line-by-line translation. Do not assume the target, an equivalent ready-made theorem, or an unstated result. If a step is genuinely difficult, explain it in the main line instead of labeling it an easy gap.
+
+The reviewer will not see the original proof. It must be able to attempt an informal proof of every gap and then check that the full argument closes. Output only the LaTeX source, without Markdown fences or process notes.
+
+
+Target declaration: GlobalTheory.SquareAgree.mem_kerPD
+Source file: /home/zhang-liao/riemann-hypothesis-lean/src/Development/AbelianVarietyTheory/Proofs/TwistedOperators/MemKerPD.lean
+Source SHA-256: 1db1f56a5cacb4f80da7d74302c0bc1aa3137e5b63335fe546113c90c52c297b
+The complete target source follows. Read relevant imported prerequisites if needed.
+```lean
+import Mathlib
+import Development.AbelianVarietyTheory.Proofs.TwistedOperators.ThetaEqB
+import Development.AbelianVarietyTheory.Definitions.Divisors.DiscreteSeriesHermitianUnique
+import Development.AbelianVarietyTheory.Proofs.TwistedOperators.IsDatumLinear
+
+open Formalism.BasicNotions Formalism.BasicNotions.TH Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes Formalism.MainNotions.StandardLattice Formalism.MainNotions.S MeasureTheory IsDedekindDomain NumberField Matrix
+open Formalism.L2.Theta Formalism.L2.DIV Formalism.L2.Indef Formalism.DivisionValues
+open Formalism.IndefR Formalism.IndefR.Links Formalism.IndefR.Mult Formalism.IndefR.Datum
+open GlobalTheory.Grid GlobalTheory.Doubling GlobalTheory.ChainFr GlobalTheory.IndefiniteRowSideFullHecke.MatchingAdjoints
+open scoped TensorProduct GlobalTheory.IndefiniteRowSideFullHecke.WeilTensorModels
+
+attribute [local instance] Formalism.BasicNotions.Host.cmStar
+open GlobalTheory.SquareComm GlobalTheory.SquareAgree
+
+noncomputable section
+
+namespace GlobalTheory.SquareAgree
+
+variable {D : D7}
+
+def kerPD (ψ : AddChar (AF D.host.F) ℂ) (θ : InfFam D) {W W₁ X : HSp D} (A₁ : Fr W₁) (B : Fr X)
+    (Bs : GlobalTheory.IndefiniteRowSideFullHecke.WeilTensorModels.Base D.host.F D.host.E) (Γ : GlobalTheory.IndefiniteRowSideFullHecke.WeilTensorModels.Geo D.sp.cm.sig W.rank W₁.rank)
+    (cB : Matrix (Fin W₁.rank) (Fin (W.rank + W₁.rank)) (AE D) ≃+ WO W₁ X) {Pi : ModuleCat.{0} ℂ}
+    (p' : (WO W₁ X → ℂ) →ₗ[ℂ] Pi) :
+    Submodule ℂ ((Fin W₁.rank × Fin (W.rank + W₁.rank) → AF D.host.F) → ℂ) :=
+  Submodule.span ℂ {Φ₀D | Φ₀D ∈ algD Γ.M' Bs.ψ Bs.emb ∧
+    ∃ Φ₀ ∈ algF ψ θ false A₁ B, IsDatum Γ.M' ψ cB Φ₀D Φ₀ ∧ p' Φ₀ = 0}
+
+theorem mem_kerPD {ψ : AddChar (AF D.host.F) ℂ} (hψ : GlobalTheory.IndefiniteRowSideFullHecke.WeilTensorModels.IsStd ψ) (θ : InfFam D) {W W₁ X : HSp D}
+    (A₁ : Fr W₁) (B : Fr X) (Bs : GlobalTheory.IndefiniteRowSideFullHecke.WeilTensorModels.Base D.host.F D.host.E)
+    (Γ : GlobalTheory.IndefiniteRowSideFullHecke.WeilTensorModels.Geo D.sp.cm.sig W.rank W₁.rank)
+    (cB : Matrix (Fin W₁.rank) (Fin (W.rank + W₁.rank)) (AE D) ≃+ WO W₁ X) {Pi : ModuleCat.{0} ℂ}
+    (p' : (WO W₁ X → ℂ) →ₗ[ℂ] Pi) (Φ₀D : (Fin W₁.rank × Fin (W.rank + W₁.rank) → AF D.host.F) → ℂ) :
+    Φ₀D ∈ kerPD ψ θ A₁ B Bs Γ cB p' ↔ Φ₀D ∈ algD Γ.M' Bs.ψ Bs.emb ∧
+      ∃ Φ₀ ∈ algF ψ θ false A₁ B, IsDatum Γ.M' ψ cB Φ₀D Φ₀ ∧ p' Φ₀ = 0 := by
+  refine ⟨fun h => ?_, fun h => Submodule.subset_span h⟩
+  have hl := isDatum_linear Γ.M' ψ hψ (⇑cB)
+  induction h using Submodule.span_induction with
+  | mem x hx => exact hx
+  | zero => exact ⟨Submodule.zero_mem _, 0, Submodule.zero_mem _, hl.1, map_zero p'⟩
+  | add x y _ _ hx hy =>
+    obtain ⟨hx1, Φx, hΦx, hDx, hpx⟩ := hx
+    obtain ⟨hy1, Φy, hΦy, hDy, hpy⟩ := hy
+    refine ⟨Submodule.add_mem _ hx1 hy1, Φx + Φy, Submodule.add_mem _ hΦx hΦy, ?_, by rw [map_add, hpx, hpy, add_zero]⟩
+    have := hl.2 x y Φx Φy 1 hDx hDy
+    simpa using this
+  | smul c x _ hx =>
+    obtain ⟨hx1, Φx, hΦx, hDx, hpx⟩ := hx
+    refine ⟨Submodule.smul_mem _ c hx1, c • Φx, Submodule.smul_mem _ c hΦx, ?_, by rw [map_smul, hpx, smul_zero]⟩
+    have := hl.2 0 x 0 Φx c hl.1 hDx
+    simpa using this
+
+end GlobalTheory.SquareAgree
+
+end
+
+```
+
+Revise the prior sketch using the review's concrete failure points. You may change, add, or remove gaps, but keep their numbering consecutive. Do not assume an unproved gap.
+Previous draft:
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+
+\title{Membership in the Span of Datum Witnesses}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Main line}
+
+Fix the parameters of \texttt{GlobalTheory.SquareAgree.mem\_kerPD}, with
+\(\psi\) standard. Write \(F\) for the host field,
+\(n=\operatorname{rank}W_1\), and \(d=\operatorname{rank}W+n\).
+Let \([k]=\{1,\ldots,k\}\) and set
+\[
+V=\bigl(([n]\times[d])\to\mathrm{AF}(F)\bigr)\to\mathbb C,
+\qquad U=\mathrm{WO}(W_1,X)\to\mathbb C .
+\]
+Use the abbreviations
+\[
+L_D=\operatorname{algD}(\Gamma.M',B_s.\psi,B_s.\mathrm{emb}),
+\qquad
+L_F=\operatorname{algF}(\psi,\theta,\mathrm{false},A_1,B),
+\]
+and write \(R(x,f)\) for
+\(\operatorname{IsDatum}(\Gamma.M',\psi,c_B,x,f)\).
+For the given complex-linear map \(p'\colon U\to\Pi\), put
+\[
+P(x)\ \Longleftrightarrow\
+x\in L_D\ \land\ \exists f\in L_F\ \bigl(R(x,f)\land p'(f)=0\bigr),
+\qquad S=\{x\in V:P(x)\}.
+\]
+By definition, \(\mathrm{kerPD}=\operatorname{span}_{\mathbb C}S\).
+The target says that \(x\in\mathrm{kerPD}\) if and only if \(P(x)\),
+for every \(x\in V\).
+
+If \(P(x)\) holds, then \(x\) is a generator of the span. For the
+converse, use span induction with predicate \(P\). The generator case
+is the definition of \(S\). At zero, choose the zero witness using
+\(R(0,0)\) and \(p'(0)=0\). In the addition and scalar cases,
+combine the available witnesses by the same operations as their
+inputs. Gaps 1 and 2 justify these steps and finish the induction.
+
+\section*{Gaps to prove independently}
+
+\begin{enumerate}
+\item[\textbf{Gap 1.}]
+Let \(x,y\in L_D\) and \(f,g\in L_F\). Assume \(R(x,f)\),
+\(R(y,g)\), and \(p'(f)=p'(g)=0\). Prove
+\[
+x+y\in L_D,\qquad f+g\in L_F,\qquad R(x+y,f+g),\qquad p'(f+g)=0 .
+\]
+This supplies the witness \(f+g\) in the addition case.
+
+\item[\textbf{Gap 2.}]
+Let \(a\in\mathbb C\), \(x\in L_D\), and \(f\in L_F\). Assume
+\(R(x,f)\) and \(p'(f)=0\). Prove
+\[
+ax\in L_D,\qquad af\in L_F,\qquad R(ax,af),\qquad p'(af)=0 .
+\]
+This supplies the witness \(af\) in the scalar case.
+\end{enumerate}
+
+\section*{Allowed facts}
+
+\begin{itemize}
+\item \(L_D\subseteq V\) and \(L_F\subseteq U\) are complex subspaces,
+and \(p'\) is complex-linear.
+\item For standard \(\psi\), \texttt{isDatum\_linear} gives \(R(0,0)\).
+For all \(x,y\in V\), \(f,g\in U\), and \(a\in\mathbb C\),
+\(R(x,f)\) and \(R(y,g)\) imply \(R(x+ay,f+ag)\).
+\item A complex span contains its generators. A predicate that holds
+on the generators and at zero and is preserved by addition and
+complex scalar multiplication holds throughout the span.
+\end{itemize}
+
+\end{document}
+Validation failure: gaps must be numbered consecutively from 1; found []

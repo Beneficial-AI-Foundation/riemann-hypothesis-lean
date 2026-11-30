@@ -1,0 +1,14 @@
+Gap 1 has been independently proved as follows:
+Gap 3 proof:
+By definition, Q_{d,M}(X,Y) consists of the primes in P(X,Y) satisfying NormOne(d,M,p). If p lies in P(X,Y) outside Q_{d,M}(X,Y), the prime support hypothesis forces λ₀(p)=0. Thus the terms omitted when restricting the finite sum from P(X,Y) to Q_{d,M}(X,Y) all vanish.
+
+Gap 4 proof:
+Let n be a nonprime in I(X,Y). The natural floor is nonnegative and ⌊0⌋₊=0, so 0=⌊0⌋₊≤⌊X⌋₊<n≤⌊Y⌋₊. Hence n belongs to I(0,Y) and is a nonprime, which proves the inclusion.
+
+Full argument for Gap 1: For any family \(F\) as below, \(d,M\in\mathbb N\), and \(X,Y\in\mathbb R\) with \(Y\ge1\), assume every prime \(p\) with \(\lambda_0(p)\ne0\) satisfies \(\NormOne(d,M,p)\). Show
+\[
+ \sum_{n\in I(X,Y)}\lambda_0(n)
+ \le 2\log Y\,N_{d,M}(X,Y)+2(\psi(Y)-\theta(Y)).
+\]
+Split into primes and nonprimes. This converts the weighted estimate into a count with a Chebyshev error.:
+Fix any family F of the stated type, any d,M∈ℕ, and any real X,Y with Y≥1. Assume every prime p with λ₀(p)≠0 satisfies NormOne(d,M,p). The finite group contains the index 0, and the other weights are nonnegative, so for each n∈ℕ we have λ₀(n)≤∑_g λ_g(n)≤2Λ(n). Partition the finite sum over I(X,Y) into its prime and nonprime parts. By Gap 3, the prime part equals the sum over Q_{d,M}(X,Y). For each prime p in this set, 0<p≤⌊Y⌋₊≤Y, where the last inequality holds because Y≥1. Therefore λ₀(p)≤2Λ(p)=2 log p≤2 log Y by monotonicity of the logarithm. There are exactly N_{d,M}(X,Y) such primes, so their sum is at most 2 log Y·N_{d,M}(X,Y). For the nonprime part, bound each term by 2Λ(n). Gap 4 and Λ(n)≥0 then bound the resulting sum by 2 times the sum of Λ(n) over all nonprimes in I(0,Y). The stated Chebyshev identity makes this 2(ψ(Y)−θ(Y)). Adding the two bounds proves Gap 1 for all the stated parameters, with empty sums interpreted as zero.

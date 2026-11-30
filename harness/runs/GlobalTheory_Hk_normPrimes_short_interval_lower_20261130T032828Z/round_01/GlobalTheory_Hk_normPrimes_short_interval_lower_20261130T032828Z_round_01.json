@@ -1,0 +1,17 @@
+{
+  "schema": "informal-proof-sketch/v2",
+  "target": "GlobalTheory.Hk.normPrimes_short_interval_lower",
+  "source_file": "src/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/NormPrimesImagQuadShortIntervalLowerBound.lean",
+  "source_sha256": "e7fdc44653b3599f3350235de06cf3f7e2ea6837dbee3d473a378f1848801815",
+  "format": "latex",
+  "sketch_sha256": "39208f7105d29cc812154a1f99b28f4b47a91887335588d31f2f03c1831faa06",
+  "gap_count": 2,
+  "gap_numbers": [
+    1,
+    2
+  ],
+  "word_count": 322,
+  "pdf_compiled": true,
+  "review_status": "passed_informal_reconstructibility_review",
+  "review_record": "harness/reviews/GlobalTheory_Hk_normPrimes_short_interval_lower_20261130T032828Z_round_01_20261130T032932Z_peOohI"
+}

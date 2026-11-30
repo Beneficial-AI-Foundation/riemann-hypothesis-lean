@@ -24,10 +24,14 @@ If alpo.ge is unavailable, the same 14 parts are attached to this repo's
 
 ## Proof idea distillation
 
+The current generation, review, and revision process is documented in
+[harness/SUMMARY_LOOP.md](harness/SUMMARY_LOOP.md).
+
 The current experiment asks one AI to read an existing Lean proof and write an
 informal LaTeX sketch of at most 500 words with explicit lemma-sized gaps. A second
-AI, without the original proof, attempts an informal proof of each gap and
-checks that the pieces yield the target theorem. The first pilot target is
+AI, without the original proof, first checks whether the sketch reaches the
+target assuming all gaps, then attempts an informal proof of each gap and
+checks whether the complete argument closes. The first pilot target is
 `GlobalTheory.Hk.RayForm.comb_injective`. Its draft is
 [`harness/RayFormCombInjectiveSketch.tex`](harness/RayFormCombInjectiveSketch.tex)
 (render locally with `pdflatex` to obtain a PDF); the first
@@ -44,7 +48,18 @@ sketch whose metadata says `draft_not_reviewed`, or pass a specific `.tex` path.
 The previous `normPrimes_short_interval_lower` summary and its generator were
 removed from the working tree after the target changed. They remain available
 in Git history. The next target under dependency inspection is
-`GlobalTheory.SquareAgree.mem_kerPD`; its sketch has not yet been generated.
+`GlobalTheory.SquareAgree.mem_kerPD`. Its [loop run](harness/runs/GlobalTheory_SquareAgree_mem_kerPD_20261127T105607Z/run.json)
+generated a two-gap sketch that passed [informal review](harness/reviews/GlobalTheory_SquareAgree_mem_kerPD_20261127T105607Z_round_02_20261127T105729Z/assessment.md).
+For another theorem, run
+`python3 harness/run_sketch_loop.py --source PATH --target NAME --max-rounds 3`
+to generate a sketch, review its gaps in a fresh
+account-authenticated thread, and revise from specific review failures until
+it passes or the round limit is reached.
+The input, sketch, verdict, and logs from each round are saved under
+`harness/runs/`. Pass `--source` and `--target` for another theorem; use
+`--dry-run` to inspect the selected inputs without starting agents. Each
+invocation works on one theorem; it does not automatically select a new theorem.
+A passed target is skipped on later invocations unless `--force` is given.
 
 ## Earlier definition discovery experiment
 

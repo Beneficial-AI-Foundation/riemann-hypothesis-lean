@@ -12,6 +12,10 @@
 脚本核对冻结的 TeX 哈希和 gap 数量，自动生成输入，创建 `/tmp` 空工作目录，
 通过 `codex exec` 新开账号复核线程，并把输入、原始回答、JSONL 事件和检查摘要
 保存到 `harness/reviews/<草图名>_<UTC时间>/`。脚本不使用 API key。
+`--structured` 使回答按 JSON schema 输出，供
+`python3 harness/run_sketch_loop.py` 的生成、复核、修订循环判定下一轮。
+该循环默认以 `mem_kerPD` 为目标，最多运行三轮；每轮都用新的复核线程，
+不会把原 Lean 证明放进复核输入。
 
 检查 `summary.txt` 和 `events.jsonl`：只有完整运行、没有工具事件时，才能记录
 “本轮未观察到文件读取”。这仍不是严格的文件系统隔离；`read-only` 不阻止读取。
@@ -43,13 +47,15 @@ call tools, search for the original theorem, or use external files. Do not
 assume the target theorem, an equivalent injectivity result, or linear
 independence of a and b.
 
-First, give a short, checkable informal proof of Gap 1. Second, do the same for
-Gap 2. For each gap, state exactly which assumptions and allowed facts you use;
-if it fails, state the missing condition or a possible counterexample. Third,
-assuming only gaps you actually proved, reconstruct the full argument to the
-target and check every intermediate step, quantifier, and hypothesis. Report
-each gap as "proved informally", "conditional or doubtful", or "not proved";
-report separately whether the full argument closes. Do not merely assert that
+First, assume the exact statements of Gap 1 and Gap 2 as temporary premises.
+Check whether the sketch's main line reaches the target from these premises
+and the allowed facts, including every intermediate step, quantifier, and
+hypothesis. Report whether this conditional argument closes. Second, give a
+short, checkable informal proof or failed attempt for each gap, stating which
+assumptions and allowed facts you use. Mark each gap "proved informally",
+"conditional or doubtful", or "not proved". Third, report whether the full
+argument closes after discharging the temporary gap premises. A conditional
+argument may close even when a gap remains unproved. Do not merely assert that
 any step is obvious.
 
 Target statement: For all complex numbers a and b such that
@@ -124,6 +130,7 @@ Model displayed in ChatGPT:
 Sketch SHA-256: 0a042202d371ff57b982f8761e83bb99b76a6e9360847850d757eda320858a61
 Gap 1: proved informally / conditional or doubtful / not proved
 Gap 2: proved informally / conditional or doubtful / not proved
+Conditional argument closes assuming both gaps: yes / no / uncertain
 Full argument closes: yes / no / uncertain
 Specific issue, if any:
 Elapsed time, if measured:

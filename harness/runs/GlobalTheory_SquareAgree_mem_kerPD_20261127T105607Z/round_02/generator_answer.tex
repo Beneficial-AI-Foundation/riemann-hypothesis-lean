@@ -1,0 +1,77 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+
+\title{Membership in the Span of Datum Witnesses}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Main line}
+
+Fix the parameters of \texttt{GlobalTheory.SquareAgree.mem\_kerPD},
+with \(\psi\) standard. Let \(F\) be the host field,
+\(n=\operatorname{rank}W_1\), and \(d=\operatorname{rank}W+n\).
+Write \([k]=\{1,\ldots,k\}\), and set
+\[
+V=\bigl(([n]\times[d])\to\mathrm{AF}(F)\bigr)\to\mathbb C,
+\qquad U=\mathrm{WO}(W_1,X)\to\mathbb C .
+\]
+Abbreviate the two subspaces by
+\[
+L_D=\operatorname{algD}(\Gamma.M',B_s.\psi,B_s.\mathrm{emb}),
+\qquad
+L_F=\operatorname{algF}(\psi,\theta,\mathrm{false},A_1,B).
+\]
+Write \(R(x,f)\) for
+\(\operatorname{IsDatum}(\Gamma.M',\psi,c_B,x,f)\).
+For the given complex-linear map \(p'\colon U\to\Pi\), define
+\[
+P(x)\ \Longleftrightarrow\
+x\in L_D\ \land\ \exists f\in L_F\ \bigl(R(x,f)\land p'(f)=0\bigr).
+\]
+By definition, \(\mathrm{kerPD}\) is the complex span of
+\(S=\{x\in V:P(x)\}\). The target is
+\(x\in\mathrm{kerPD}\iff P(x)\) for every \(x\in V\).
+
+If \(P(x)\) holds, then \(x\) belongs to the span as a generator.
+For the converse, use span induction on \(P\). Each generator satisfies
+\(P\) by definition. At zero, both subspaces contain zero, and the
+witness \(0\in U\) works by \(R(0,0)\) and \(p'(0)=0\).
+In the addition and scalar cases, take witnesses from the induction
+hypotheses and combine them by the same operation as their inputs.
+Gaps 1 and 2 supply the required properties of the resulting witnesses.
+
+\section*{Gaps to prove independently}
+
+\paragraph{Gap 1.}
+Let \(x,y\in L_D\) and \(f,g\in L_F\) satisfy \(R(x,f)\),
+\(R(y,g)\), and \(p'(f)=p'(g)=0\). Prove
+\[
+x+y\in L_D,\qquad f+g\in L_F,\qquad R(x+y,f+g),\qquad p'(f+g)=0.
+\]
+This gives the witness \(f+g\) for the addition case.
+
+\paragraph{Gap 2.}
+Let \(a\in\mathbb C\), \(x\in L_D\), and \(f\in L_F\) satisfy
+\(R(x,f)\) and \(p'(f)=0\). Prove
+\[
+ax\in L_D,\qquad af\in L_F,\qquad R(ax,af),\qquad p'(af)=0.
+\]
+This gives the witness \(af\) for the scalar case.
+
+\section*{Allowed facts}
+
+\begin{itemize}
+\item \(L_D\) and \(L_F\) are complex subspaces of \(V\) and \(U\),
+respectively, and \(p'\) is complex-linear.
+\item For standard \(\psi\), \texttt{isDatum\_linear} gives \(R(0,0)\).
+For every \(x,y\in V\), \(f,g\in U\), and \(a\in\mathbb C\),
+it also gives \(R(x+ay,f+ag)\) whenever \(R(x,f)\) and \(R(y,g)\) hold.
+\item A complex span contains its generators. A predicate that holds
+on the generators and at zero and is preserved by addition and
+complex scalar multiplication holds throughout the span.
+\end{itemize}
+
+\end{document}

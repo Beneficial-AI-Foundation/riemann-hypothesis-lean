@@ -10,7 +10,7 @@ The caller supplies a target declaration, its source file and SHA-256, and the p
 
 Output a **complete, compilable LaTeX document** as the sole response. It must be suitable for saving directly as a `.tex` file and rendering as a PDF. Use an English title and the sections `Main line`, `Gaps to prove independently`, and `Allowed facts`. Keep the mathematical content to **at most 500 English words**: count prose in headings and gap descriptions, but do not count TeX control sequences or mathematical symbols.
 
-State the target and the main logical route. Leave steps that you judge straightforward as numbered `Gap 1`, `Gap 2`, and so on. Include at least one gap. For each gap, state all variables, hypotheses, and the exact conclusion; explain where it enters the main route. The gaps together with the allowed facts must suffice to derive the target.
+State the current goal and the main logical route. Leave steps that you judge straightforward as numbered gaps, starting at the gap number supplied by the caller and continuing consecutively. Include at least one gap. For each gap, state all variables, hypotheses, and the exact conclusion; explain where it enters the main route. The gaps together with the allowed facts must suffice to derive the current goal.
 
 Preserve the decisive idea of the original proof. You may use equations and standard LaTeX packages. Do not paste Lean code, tactic sequences, or a line-by-line translation. Do not assume the target, an equivalent ready-made theorem, or an unstated result. If a step is genuinely difficult, explain it in the main line instead of labeling it an easy gap.
 

@@ -1,0 +1,13 @@
+{
+  "schema": "informal-proof-sketch/v1",
+  "target": "GlobalTheory.SquareAgree.mem_kerPD",
+  "source_file": "src/Development/AbelianVarietyTheory/Proofs/TwistedOperators/MemKerPD.lean",
+  "source_sha256": "1db1f56a5cacb4f80da7d74302c0bc1aa3137e5b63335fe546113c90c52c297b",
+  "format": "latex",
+  "sketch_sha256": "ea1524ee4b6f04cce9a7790b825e8ea56bb650894378a17208198c0ad286b4e6",
+  "gap_count": 2,
+  "word_count": 257,
+  "pdf_compiled": true,
+  "review_status": "passed_informal_reconstructibility_review",
+  "review_record": "harness/reviews/GlobalTheory_SquareAgree_mem_kerPD_20261127T105607Z_round_02_20261127T105729Z"
+}

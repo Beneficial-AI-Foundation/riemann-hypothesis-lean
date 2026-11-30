@@ -1,0 +1,17 @@
+{
+  "gap_reviews": [
+    {
+      "number": 1,
+      "status": "proved informally",
+      "proof": "Fix any family and parameters satisfying the gap hypotheses. The finite additive group contains 0, so nonnegativity gives λ₀(n) ≤ ∑_g λ_g(n) ≤ 2Λ(n). Split the interval sum into primes and nonprimes. By the support hypothesis, every prime failing NormOne contributes zero. Each of the N_{d,M}(X,Y) primes satisfying NormOne has p ≤ ⌊Y⌋₊ ≤ Y because Y ≥ 1, so its term is at most 2Λ(p) = 2 log p ≤ 2 log Y. Every nonprime in I(X,Y) lies in I(0,Y) since ⌊X⌋₊ ≥ 0 = ⌊0⌋₊. Bounding its term by 2Λ(n) and using Λ ≥ 0, the nonprime sum is at most 2∑_{n∈I(0,Y), n nonprime} Λ(n) = 2(ψ(Y)−θ(Y)). Adding the bounds proves the gap, including when either sum is empty."
+    },
+    {
+      "number": 2,
+      "status": "proved informally",
+      "proof": "Since 0 < h ≤ 1 and X ≥ 1, we have 1 ≤ X ≤ Y ≤ 2X. The allowed inequality exp(1) ≥ 1+1 = 2 gives log 2 ≤ 1. Thus log Y ≤ log X + log 2 ≤ log X + 1 ≤ 2 log X. Also Y ≤ 2X ≤ 4X, so taking square roots gives √Y ≤ 2√X."
+    }
+  ],
+  "full_argument_closes": true,
+  "full_argument": "Take the universal A,c₀,η > 0 from the weighted lower bound and the universal C from the Chebyshev estimate. Set K = 8(|C|+1)/η, T = 2(1+A)+2+K, c = min(c₀,1/T), and c′ = η/8. These definitions give universal c,c′ > 0 and T > 1, so c ≤ 1. Fix any d,M satisfying the target's arithmetic hypotheses, put B = 4dM², and choose the family given by ray-prime existence. It has B_F = B and the prime support required by Gap 1.\n\nFix any X,h satisfying the target's real hypotheses for this c. Set s = √(log X), Y = X(1+h), and L = ηhX/B^A. Since X ≥ 1, s ≥ 0. The inequalities c ≤ c₀ and log B ≤ cs give log B_F ≤ c₀s. Also exp(−c₀s) ≤ exp(−cs) ≤ h ≤ 1. Thus the weighted lower bound gives ∑_{n∈I(X,Y)} λ₀(n) ≥ L.\n\nThe family bound gives B ≥ 4, and exp(1) < 4 gives log B ≥ 1. Hence cs ≥ 1 and s ≥ 1/c ≥ T, so log X = s² ≥ 1. Also h > 0 by its exponential lower bound, so Gap 2 applies. Since s ≥ T, we have s/2−(1+A) ≥ 1+K/2 ≥ 1 and s ≥ K. Therefore t = s²/2−(1+A)s ≥ K, and exp(t) ≥ 1+t ≥ K. Since log B ≤ cs ≤ s and A > 0, we have B^A ≤ exp(As). It follows that K√X B^A ≤ exp(t+s²/2+As) = X exp(−s) ≤ hX, where the last step uses c ≤ 1 and h ≥ exp(−cs). Multiplying by η/(2B^A) gives 4(|C|+1)√X ≤ L/2.\n\nBy Gap 2, Y ≥ 1 and √Y ≤ 2√X. The Chebyshev bound therefore gives 2(ψ(Y)−θ(Y)) ≤ 2C√Y ≤ 2(|C|+1)√Y ≤ 4(|C|+1)√X ≤ L/2. Combining the weighted lower bound with Gap 1 and log Y ≤ 2 log X from Gap 2 yields L ≤ 4 log X·N_{d,M}(X,Y) + L/2. Since log X ≥ 1, subtraction and division give N_{d,M}(X,Y) ≥ L/(8 log X) = c′hX/(B^A log X), as required for every admissible d,M,X,h.",
+  "issues": []
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "informal-sketch-loop/v2",
+  "target": "GlobalTheory.Hk.normPrimes_short_interval_lower",
+  "source": "src/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/NormPrimesImagQuadShortIntervalLowerBound.lean",
+  "source_sha256": "e7fdc44653b3599f3350235de06cf3f7e2ea6837dbee3d473a378f1848801815",
+  "summarizer_prompt_sha256": "fcbc845b4b73236aadf6a80767279f19414c395a8f4f079bd8c8248961ef7d2d",
+  "overall_prompt_sha256": "b671fe98335e5e998e562127b9164a12c072a03c638ca92897b07e446caf90f9",
+  "max_rounds": 6,
+  "max_depth": 4,
+  "rounds": [
+    {
+      "number": 1,
+      "depth": 0,
+      "parent_gap": null,
+      "goal": "GlobalTheory.Hk.normPrimes_short_interval_lower",
+      "status": "passed",
+      "sketch": "harness/runs/GlobalTheory_Hk_normPrimes_short_interval_lower_20261130T032218Z/round_01/GlobalTheory_Hk_normPrimes_short_interval_lower_20261130T032218Z_round_01.tex",
+      "gap_numbers": [
+        1,
+        2
+      ],
+      "word_count": 322,
+      "pdf_compiled": true,
+      "review": "harness/reviews/GlobalTheory_Hk_normPrimes_short_interval_lower_20261130T032218Z_round_01_20261130T032312Z_sJy0DP"
+    }
+  ],
+  "status": "passed"
+}

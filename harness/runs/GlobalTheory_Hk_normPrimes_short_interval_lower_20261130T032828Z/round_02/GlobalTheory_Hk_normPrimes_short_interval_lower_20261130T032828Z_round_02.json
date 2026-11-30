@@ -1,0 +1,17 @@
+{
+  "schema": "informal-proof-sketch/v2",
+  "target": "Gap 1: For any family \\(F\\) as below, \\(d,M\\in\\mathbb N\\), and \\(X,Y\\in\\mathbb R\\) with \\(Y\\ge1\\), assume every prime \\(p\\) with \\(\\lambda_0(p)\\ne0\\) satisfies \\(\\NormOne(d,M,p)\\). Show\n\\[\n \\sum_{n\\in I(X,Y)}\\lambda_0(n)\n \\le 2\\log Y\\,N_{d,M}(X,Y)+2(\\psi(Y)-\\theta(Y)).\n\\]\nSplit into primes and nonprimes. This converts the weighted estimate into a count with a Chebyshev error.",
+  "source_file": "src/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/NormPrimesImagQuadShortIntervalLowerBound.lean",
+  "source_sha256": "e7fdc44653b3599f3350235de06cf3f7e2ea6837dbee3d473a378f1848801815",
+  "format": "latex",
+  "sketch_sha256": "faaa7939ea2a87051cf9fd99d166a6140b97b8d4732e7cbab0985e51fa143316",
+  "gap_count": 2,
+  "gap_numbers": [
+    3,
+    4
+  ],
+  "word_count": 243,
+  "pdf_compiled": true,
+  "review_status": "passed_informal_reconstructibility_review",
+  "review_record": "harness/reviews/GlobalTheory_Hk_normPrimes_short_interval_lower_20261130T032828Z_round_02_20261130T032913Z_AdRnut"
+}

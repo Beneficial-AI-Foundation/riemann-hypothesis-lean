@@ -1,0 +1,9 @@
+Run time (UTC): 20261130T032312Z
+Target: GlobalTheory.Hk.normPrimes_short_interval_lower
+Gap count: 2
+Exit status: 0
+Workspace: /tmp/informal-review.lfbea348
+Sketch SHA-256: 39208f7105d29cc812154a1f99b28f4b47a91887335588d31f2f03c1831faa06
+Input SHA-256: dddc918f6aa55732c78d0e7c700d39b783cc3073bc3d2c6b7006cae6b285b9ac
+Audit: no tool items observed in JSONL
+Interpretation: behavioral check only; filesystem read access is not blocked.

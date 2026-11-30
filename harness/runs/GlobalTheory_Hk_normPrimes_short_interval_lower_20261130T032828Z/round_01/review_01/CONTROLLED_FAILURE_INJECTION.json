@@ -1,0 +1,20 @@
+{
+  "gap_reviews": [
+    {
+      "number": 1,
+      "status": "not proved",
+      "proof": "Controlled failure injection: the finite prime/nonprime split in Gap 1 was left unproved to exercise expansion. This is not an independent AI verdict."
+    },
+    {
+      "number": 2,
+      "status": "proved informally",
+      "proof": "Controlled fixture: X <= Y <= 2X gives the asserted log and square-root bounds."
+    }
+  ],
+  "full_argument_closes": false,
+  "full_argument": "Controlled fixture: Gap 1 is unresolved.",
+  "issues": [
+    "Controlled branch probe: expand the coherent exact statement of Gap 1."
+  ],
+  "review_dir": "harness/runs/GlobalTheory_Hk_normPrimes_short_interval_lower_20261130T032828Z/round_01/review_01"
+}

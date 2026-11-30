@@ -1,0 +1,25 @@
+{
+  "schema": "informal-sketch-loop/v1",
+  "target": "GlobalTheory.SquareAgree.mem_kerPD",
+  "source": "src/Development/AbelianVarietyTheory/Proofs/TwistedOperators/MemKerPD.lean",
+  "source_sha256": "1db1f56a5cacb4f80da7d74302c0bc1aa3137e5b63335fe546113c90c52c297b",
+  "summarizer_prompt_sha256": "8baa9ec4730f3989bb465f63d85e215e2d287bfa9cb413383c384845e715d58d",
+  "max_rounds": 2,
+  "rounds": [
+    {
+      "number": 1,
+      "status": "invalid_sketch",
+      "issue": "gaps must be numbered consecutively from 1; found []"
+    },
+    {
+      "number": 2,
+      "status": "passed",
+      "sketch": "harness/runs/GlobalTheory_SquareAgree_mem_kerPD_20261127T105607Z/round_02/GlobalTheory_SquareAgree_mem_kerPD_20261127T105607Z_round_02.tex",
+      "gap_count": 2,
+      "word_count": 257,
+      "pdf_compiled": true,
+      "review": "harness/reviews/GlobalTheory_SquareAgree_mem_kerPD_20261127T105607Z_round_02_20261127T105729Z"
+    }
+  ],
+  "status": "passed"
+}

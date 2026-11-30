@@ -1,0 +1,17 @@
+{
+  "gap_reviews": [
+    {
+      "number": 1,
+      "status": "proved informally",
+      "proof": "The weights are nonnegative, so λ₀(n) ≤ ∑g λg(n) ≤ 2Λ(n), where the sum ranges over the indexing group. Each prime p in I(X,Y) satisfies p ≤ ⌊Y⌋₊ ≤ Y and hence λ₀(p) ≤ 2 log p ≤ 2 log Y. By the support hypothesis, only primes counted by N_{d,M}(X,Y) can contribute nonzero weight. Their total contribution is at most 2 log Y · N_{d,M}(X,Y). Every n in I(X,Y) is positive because ⌊X⌋₊ ≥ 0, so I(X,Y) is contained in I(0,Y). By nonnegativity of Λ, the nonprime contribution is therefore at most twice the sum of Λ over all nonprimes in I(0,Y), which equals 2(ψ(Y)−θ(Y)). Adding the two bounds proves the gap."
+    },
+    {
+      "number": 2,
+      "status": "proved informally",
+      "proof": "Since X ≥ 1 and 0 < h ≤ 1, we have 1 ≤ X ≤ Y ≤ 2X. The exponential inequality at 1 gives exp(1) ≥ 2, so log 2 ≤ 1 ≤ log X. Consequently log Y ≤ log(2X) = log X + log 2 ≤ 2 log X. Also Y ≤ 2X ≤ 4X, so monotonicity of the square root gives √Y ≤ 2√X."
+    }
+  ],
+  "full_argument_closes": true,
+  "full_argument": "Take the universal A,c₀,η > 0 from the weighted lower bound and C from the Chebyshev estimate. Define K = 8(|C|+1)/η, T = 2(1+A)+2+K, c = min(c₀,1/T), and c′ = η/8. These are universal, and c,c′ > 0 with c ≤ 1. Fix any d,M satisfying the arithmetic hypotheses. Ray-prime existence gives a family with B_F = B = 4dM² and the prime support required by Gap 1.\n\nFix any real X,h satisfying the target hypotheses for this c. Put s = √(log X), Y = X(1+h), and L = ηhX/B^A. Since X ≥ 1, s is real and nonnegative. Since c ≤ c₀, the conductor condition implies log B_F ≤ c₀s, and h ≥ exp(−cs) ≥ exp(−c₀s). Together with h ≤ 1 these are all the hypotheses of the weighted lower bound, so ∑_{n∈I(X,Y)} λ₀(n) ≥ L.\n\nBecause B ≥ 4 and exp(1) < 4, we have cs ≥ log B ≥ 1. Thus s ≥ 1/c ≥ T > 2, so log X = s² ≥ 1. Also s/2−(1+A) ≥ 1+K/2, so u = s²/2−(1+A)s ≥ 2(1+K/2) ≥ K. The allowed exponential inequality gives exp(u) ≥ 1+u ≥ K. The conductor condition and c ≤ 1 give B^A ≤ exp(As), and √X = exp(s²/2). Therefore K√X B^A ≤ exp(u+s²/2+As) = X exp(−s) ≤ hX, where the last step follows from h ≥ exp(−cs) and c ≤ 1.\n\nWe have h > 0, so Gap 2 applies and yields Y ≥ 1, log Y ≤ 2 log X, and √Y ≤ 2√X. The Chebyshev estimate at Y now gives 2(ψ(Y)−θ(Y)) ≤ 2(|C|+1)√Y ≤ 4(|C|+1)√X. The bound K√X B^A ≤ hX yields 4(|C|+1)√X = (η/2)K√X ≤ ηhX/(2B^A) = L/2.\n\nBy Gap 1 and the weighted lower bound, L ≤ 2 log Y · N_{d,M}(X,Y) + 2(ψ(Y)−θ(Y)). Using Gap 2, nonnegativity of the count, and the error estimate gives L ≤ 4 log X · N_{d,M}(X,Y) + L/2. Since log X ≥ 1, subtraction and division yield N_{d,M}(X,Y) ≥ L/(8 log X) = c′hX/(B^A log X), as required.",
+  "issues": []
+}

@@ -1,0 +1,113 @@
+You are independently checking whether an informal proof sketch can be
+reconstructed. Use only the target and frozen sketch below. Do not call tools,
+search for the original theorem, or use external files. Do not assume the target
+theorem or an equivalent ready-made result.
+
+Prove gaps 1, 2 in order. For each gap, give a short,
+checkable informal proof using only the sketch's allowed facts and previously
+proved gaps, plus any independently proved child facts supplied below. If a gap fails, state the missing condition or possible
+counterexample. Mark each gap "proved informally", "conditional or doubtful",
+or "not proved". Then use only gaps you actually proved to reconstruct the
+full argument, checking every intermediate step, quantifier, and hypothesis.
+Report separately whether the full argument closes. Do not merely assert
+that any step is obvious.
+
+Target: GlobalTheory.Hk.normPrimes_short_interval_lower (as stated in the frozen sketch).
+
+Frozen sketch (LaTeX source; mathematical content is the review input):
+
+```tex
+\documentclass[10pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb}
+\DeclareMathOperator{\NormOne}{NormOne}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries A Short-Interval Lower Bound for Norm Primes}
+\end{center}
+
+Write \(I(X,Y)=\{n\in\mathbb N:\lfloor X\rfloor_+<n\le\lfloor Y\rfloor_+\}\), where \(\lfloor\cdot\rfloor_+\) is the natural floor. For \(d,M,p\in\mathbb N\), \(\NormOne(d,M,p)\) means that some \(a,b\in\mathbb Z\) satisfy
+\(a^2+db^2=4p,\ M\mid b,\ 2M\mid a-2-b\).
+Let \(N_{d,M}(X,Y)\) count the primes in \(I(X,Y)\) satisfying this predicate.
+
+\section*{Main line}
+
+For \(d,M\in\mathbb N\) with \(d\) prime, \(d\equiv3\pmod4\), \(d\ge100\), and \(M\ge3\), put \(B=4dM^2\). The goal is to find universal \(A,c,c'>0\) such that for real \(X,h\) with
+\[
+ X\ge1,\qquad \log B\le c\sqrt{\log X},\qquad
+ \exp(-c\sqrt{\log X})\le h\le1,
+\]
+we have \(N_{d,M}(X,X(1+h))\ge c'hX/(B^A\log X)\).
+
+Take \(A,c_0,\eta\) from the weighted lower bound and \(C\) from the Chebyshev estimate below. Set
+\[
+ K=\frac{8(|C|+1)}{\eta},\quad T=2(1+A)+2+K,\quad
+ c=\min(c_0,1/T),\quad c'=\eta/8.
+\]
+Choose the family supplied by ray-prime existence. Put \(s=\sqrt{\log X}\), \(Y=X(1+h)\), and \(L=\eta hX/B^A\). Since \(c\le c_0\), the weighted sum is at least \(L\).
+
+The conductor constraint gives \(cs\ge\log B\ge1\), hence \(s\ge T\) and \(\log X\ge1\). Consequently \(s^2/2-(1+A)s\ge K\). Using \(c\le1\) and the exponential inequality below gives
+\[
+ K\sqrt X\,B^A
+ \le \exp\!\bigl(s^2/2-(1+A)s\bigr)
+       \exp(s^2/2)\exp(As)
+ = X\exp(-s)\le hX.
+\]
+Thus the Chebyshev estimate and Gap 2 give
+\[
+ 2(\psi(Y)-\theta(Y))\le4(|C|+1)\sqrt X\le L/2.
+\]
+Gap 1 and the logarithm bound in Gap 2 now give
+\(L\le4\log X\,N_{d,M}(X,Y)+L/2\).
+Rearranging yields the claim.
+
+\section*{Gaps to prove independently}
+
+\paragraph{Gap 1.}
+For any family \(F\) as below, \(d,M\in\mathbb N\), and \(X,Y\in\mathbb R\) with \(Y\ge1\), assume every prime \(p\) with \(\lambda_0(p)\ne0\) satisfies \(\NormOne(d,M,p)\). Show
+\[
+ \sum_{n\in I(X,Y)}\lambda_0(n)
+ \le 2\log Y\,N_{d,M}(X,Y)+2(\psi(Y)-\theta(Y)).
+\]
+Split into primes and nonprimes. This converts the weighted estimate into a count with a Chebyshev error.
+
+\paragraph{Gap 2.}
+For real \(X,h\) with \(X\ge1\), \(\log X\ge1\), and \(0<h\le1\), show that \(Y=X(1+h)\) satisfies
+\(Y\ge1\), \(\log Y\le2\log X\), and \(\sqrt Y\le2\sqrt X\).
+These bounds control the prime weights and the Chebyshev error.
+
+\section*{Allowed facts}
+
+\begin{itemize}
+\item A family \(F\) of type \(\mathrm{LFam}\) has \(B_F\ge4\) and weights indexed by a finite additive group, with \(\lambda_g(n)\ge0\) and \(\sum_g\lambda_g(n)\le2\Lambda(n)\).
+\item Ray-prime existence supplies, for each \(d,M\) satisfying the goal's arithmetic hypotheses, such a family with \(B_F=4dM^2\) and the prime support condition of Gap 1.
+\item The weighted lower bound supplies universal \(A,c_0,\eta>0\). For every such family and real \(X,h\) with \(X\ge1\), \(\log B_F\le c_0\sqrt{\log X}\), and \(\exp(-c_0\sqrt{\log X})\le h\le1\), the sum over \(I(X,X(1+h))\) is at least \(\eta hX/B_F^A\).
+\item The von Mangoldt function satisfies \(\Lambda\ge0\) and \(\Lambda(p)=\log p\) for primes. For real \(y\), \(\psi(y)-\theta(y)=\sum_{n\in I(0,y),\,n\ \mathrm{nonprime}}\Lambda(n)\), and a universal \(C\in\mathbb R\) bounds this difference by \(C\sqrt y\) for \(y\ge1\).
+\item For real \(t\), \(\exp(t)\ge1+t\), and \(\exp(1)<4\).
+\end{itemize}
+
+\end{document}
+```
+
+Independently proved child facts available for this review:
+Gap 1 has been independently proved as follows:
+Gap 3 proof:
+By definition, Q_{d,M}(X,Y) consists of the primes in P(X,Y) satisfying NormOne(d,M,p). If p lies in P(X,Y) outside Q_{d,M}(X,Y), the prime support hypothesis forces λ₀(p)=0. Thus the terms omitted when restricting the finite sum from P(X,Y) to Q_{d,M}(X,Y) all vanish.
+
+Gap 4 proof:
+Let n be a nonprime in I(X,Y). The natural floor is nonnegative and ⌊0⌋₊=0, so 0=⌊0⌋₊≤⌊X⌋₊<n≤⌊Y⌋₊. Hence n belongs to I(0,Y) and is a nonprime, which proves the inclusion.
+
+Full argument for Gap 1: For any family \(F\) as below, \(d,M\in\mathbb N\), and \(X,Y\in\mathbb R\) with \(Y\ge1\), assume every prime \(p\) with \(\lambda_0(p)\ne0\) satisfies \(\NormOne(d,M,p)\). Show
+\[
+ \sum_{n\in I(X,Y)}\lambda_0(n)
+ \le 2\log Y\,N_{d,M}(X,Y)+2(\psi(Y)-\theta(Y)).
+\]
+Split into primes and nonprimes. This converts the weighted estimate into a count with a Chebyshev error.:
+Fix any family F of the stated type, any d,M∈ℕ, and any real X,Y with Y≥1. Assume every prime p with λ₀(p)≠0 satisfies NormOne(d,M,p). The finite group contains the index 0, and the other weights are nonnegative, so for each n∈ℕ we have λ₀(n)≤∑_g λ_g(n)≤2Λ(n). Partition the finite sum over I(X,Y) into its prime and nonprime parts. By Gap 3, the prime part equals the sum over Q_{d,M}(X,Y). For each prime p in this set, 0<p≤⌊Y⌋₊≤Y, where the last inequality holds because Y≥1. Therefore λ₀(p)≤2Λ(p)=2 log p≤2 log Y by monotonicity of the logarithm. There are exactly N_{d,M}(X,Y) such primes, so their sum is at most 2 log Y·N_{d,M}(X,Y). For the nonprime part, bound each term by 2Λ(n). Gap 4 and Λ(n)≥0 then bound the resulting sum by 2 times the sum of Λ(n) over all nonprimes in I(0,Y). The stated Chebyshev identity makes this 2(ψ(Y)−θ(Y)). Adding the two bounds proves Gap 1 for all the stated parameters, with empty sums interpreted as zero.
+
+Return only a JSON object with one gap_reviews entry per numbered gap,
+in order. Include the actual informal proof or failed attempt in each proof
+field, the reconstructed argument in full_argument, and concrete problems in
+issues. Set full_argument_closes to true only when every required step closes.

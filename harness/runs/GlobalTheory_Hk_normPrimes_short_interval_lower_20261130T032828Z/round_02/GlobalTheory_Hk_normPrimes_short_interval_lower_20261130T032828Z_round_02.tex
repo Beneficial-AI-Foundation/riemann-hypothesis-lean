@@ -1,0 +1,58 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb}
+\DeclareMathOperator{\NormOne}{NormOne}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries From Weighted Sums to Norm Prime Counts}
+\end{center}
+
+Write \(I(X,Y)=\{n\in\mathbb N:\lfloor X\rfloor_+<n\le\lfloor Y\rfloor_+\}\), where \(\lfloor\cdot\rfloor_+\) is the natural floor. For \(d,M,p\in\mathbb N\), \(\NormOne(d,M,p)\) means that there exist \(a,b\in\mathbb Z\) with
+\[
+a^2+db^2=4p,\qquad M\mid b,\qquad 2M\mid a-2-b.
+\]
+Let \(P(X,Y)\) be the primes in \(I(X,Y)\), and let \(Q_{d,M}(X,Y)\) be those satisfying \(\NormOne(d,M,p)\). Set \(N_{d,M}(X,Y)=|Q_{d,M}(X,Y)|\).
+
+\section*{Main line}
+
+Fix a family \(F\) as below, \(d,M\in\mathbb N\), and \(X,Y\in\mathbb R\) with \(Y\ge1\). Assume that every prime \(p\) with \(\lambda_0(p)\ne0\) satisfies \(\NormOne(d,M,p)\). The goal is
+\[
+\sum_{n\in I(X,Y)}\lambda_0(n)
+\le 2\log Y\,N_{d,M}(X,Y)+2\bigl(\psi(Y)-\theta(Y)\bigr).
+\]
+
+Nonnegativity of the other weights gives \(\lambda_0(n)\le\sum_g\lambda_g(n)\le2\Lambda(n)\). Split the sum into primes and nonprimes. By Gap 3 the prime sum is over \(Q_{d,M}(X,Y)\). Each such prime has \(0<p\le\lfloor Y\rfloor_+\le Y\), so \(\lambda_0(p)\le2\log p\le2\log Y\) by monotonicity of the logarithm. Summing gives the counting term.
+
+For the nonprime sum, first bound each weight by \(2\Lambda(n)\). By Gap 4 and nonnegativity of \(\Lambda\), extending this bound to all nonprimes in \(I(0,Y)\) can only increase the sum. The Chebyshev identity gives the error term. Adding the two bounds proves the goal.
+
+\section*{Gaps to prove independently}
+
+\paragraph{Gap 3.}
+Let \(F\) be a family as below, \(d,M\in\mathbb N\), and \(X,Y\in\mathbb R\) with \(Y\ge1\). Assume that every prime \(p\) with \(\lambda_0(p)\ne0\) satisfies \(\NormOne(d,M,p)\). Show
+\[
+\sum_{p\in P(X,Y)}\lambda_0(p)
+=\sum_{p\in Q_{d,M}(X,Y)}\lambda_0(p).
+\]
+This restricts the prime sum to the primes being counted.
+
+\paragraph{Gap 4.}
+For \(X,Y\in\mathbb R\) with \(Y\ge1\), show
+\[
+\{n\in I(X,Y):n\text{ is nonprime}\}
+\subseteq
+\{n\in I(0,Y):n\text{ is nonprime}\}.
+\]
+This permits enlarging the nonprime sum.
+
+\section*{Allowed facts}
+
+A family \(F\) of type \(\mathrm{LFam}\) has \(B_F\ge4\) and weights indexed by a finite additive group, with \(\lambda_g(n)\ge0\) and \(\sum_g\lambda_g(n)\le2\Lambda(n)\) for every \(n\in\mathbb N\).
+
+The von Mangoldt function satisfies \(\Lambda\ge0\) and \(\Lambda(p)=\log p\) for primes. For real \(y\),
+\[
+\psi(y)-\theta(y)=\sum_{\substack{n\in I(0,y)\\ n\text{ nonprime}}}\Lambda(n).
+\]
+
+\end{document}

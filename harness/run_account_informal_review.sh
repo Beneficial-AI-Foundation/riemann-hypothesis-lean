@@ -3,8 +3,19 @@
 set -euo pipefail
 
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+structured=0
+goal_file=""
+proved_facts=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --structured) structured=1; shift ;;
+    --goal-file) goal_file="$(realpath "$2")"; shift 2 ;;
+    --proved-facts) proved_facts="$(realpath "$2")"; shift 2 ;;
+    *) break ;;
+  esac
+done
 if [[ $# -gt 1 ]]; then
-  printf 'Usage: %s [harness/Sketch.tex]\n' "$0" >&2
+  printf 'Usage: %s [--structured] [harness/Sketch.tex]\n' "$0" >&2
   exit 2
 fi
 if [[ $# -eq 1 ]]; then
@@ -25,19 +36,19 @@ if [[ ! -f "$sketch" || ! -f "$metadata" ]]; then
 fi
 target="$(jq -er '.target' "$metadata")"
 gap_count="$(jq -er '.gap_count' "$metadata")"
-actual_gap_count="$(rg -c '^\\paragraph\{Gap [0-9]+\.\}' "$sketch" || true)"
+gap_numbers="$(jq -r 'if .gap_numbers then .gap_numbers | map(tostring) | join(", ") else [range(1; .gap_count + 1)] | map(tostring) | join(", ") end' "$metadata")"
+actual_gap_count="$(rg -c '(^\\paragraph\{Gap [0-9]+\.\}|^\\item\[\\textbf\{Gap [0-9]+\.\}\])' "$sketch" || true)"
 if [[ "$actual_gap_count" != "$gap_count" ]]; then
   printf 'Metadata says %s gaps, but sketch contains %s.\n' "$gap_count" "$actual_gap_count" >&2
   exit 1
 fi
 stamp="$(date -u +%Y%m%dT%H%M%SZ)"
 name="$(basename "$sketch" .tex)"
-result_dir="$repo_dir/harness/reviews/${name}_$stamp"
+result_dir="$(mktemp -d "$repo_dir/harness/reviews/${name}_${stamp}_XXXXXX")"
 workspace="$(mktemp -d /tmp/informal-review.XXXXXXXX)"
 
 command -v codex >/dev/null
 command -v jq >/dev/null
-mkdir -p "$result_dir"
 
 expected_hash="$(jq -r '.sketch_sha256' "$metadata")"
 actual_hash="$(sha256sum "$sketch" | awk '{print $1}')"
@@ -53,14 +64,23 @@ reconstructed. Use only the target and frozen sketch below. Do not call tools,
 search for the original theorem, or use external files. Do not assume the target
 theorem or an equivalent ready-made result.
 
-Prove Gap 1 through Gap $gap_count in order. For each gap, give a short,
+First assume the exact statements of gaps $gap_numbers as temporary premises.
+Using those premises and the sketch's allowed facts, reconstruct the main
+argument to the current goal. Check every intermediate step, quantifier, and
+hypothesis. Report whether this conditional argument closes; identify any
+missing link even if all gaps were assumed true. Do not use the target theorem
+or another unlisted fact as a premise.
+
+Second, try to prove gaps $gap_numbers in order. For each gap, give a short,
 checkable informal proof using only the sketch's allowed facts and previously
-proved gaps. If a gap fails, state the missing condition or possible
-counterexample. Mark each gap "proved informally", "conditional or doubtful",
-or "not proved". Then use only gaps you actually proved to reconstruct the
-full argument, checking every intermediate step, quantifier, and hypothesis.
-Report separately whether the full argument closes. Do not merely assert
-that any step is obvious.
+proved gaps, plus any independently proved child facts supplied below. If a gap
+fails, state the missing condition or possible counterexample. Mark each gap
+"proved informally", "conditional or doubtful", or "not proved".
+
+Finally, report whether the complete argument closes after discharging every
+gap. A conditional argument can close even when an individual gap remains
+unproved; in that case the complete argument does not close. Do not merely
+assert that any step is obvious.
 
 Target: $target (as stated in the frozen sketch).
 
@@ -70,6 +90,26 @@ Frozen sketch (LaTeX source; mathematical content is the review input):
 EOF
   cat "$sketch"
   printf '```\n'
+  if [[ -n "$goal_file" ]]; then
+    printf '\nExact parent gap to prove; other gaps in the parent sketch are not established facts:\n'
+    cat "$goal_file"
+  fi
+  if [[ -n "$proved_facts" ]]; then
+    printf '\nIndependently proved child facts available for this review:\n'
+    cat "$proved_facts"
+  fi
+  if [[ "$structured" == 1 ]]; then
+    cat <<'EOF'
+
+Return only a JSON object. Put the argument under the temporary gap premises
+in conditional_argument and its result in conditional_argument_closes. Then
+give one gap_reviews entry per numbered gap, in order, with the actual informal
+proof or failed attempt in each proof field. Put the final reconstructed
+argument in full_argument and concrete problems in issues. Set
+full_argument_closes to true only if the conditional argument closes and every
+gap has been proved.
+EOF
+  fi
 } > "$result_dir/input.txt"
 
 embedded_hash="$(awk '
@@ -85,6 +125,12 @@ fi
 printf 'Working directory: %s\nResults: %s\n' "$workspace" "$result_dir"
 
 run_status=0
+answer_file="$result_dir/answer.txt"
+codex_args=()
+if [[ "$structured" == 1 ]]; then
+  answer_file="$result_dir/answer.json"
+  codex_args+=(--output-schema "$repo_dir/harness/prompts/review_verdict.schema.json")
+fi
 codex exec \
   --ephemeral \
   --ignore-user-config \
@@ -92,7 +138,8 @@ codex exec \
   --sandbox read-only \
   --cd "$workspace" \
   --json \
-  --output-last-message "$result_dir/answer.txt" \
+  "${codex_args[@]}" \
+  --output-last-message "$answer_file" \
   - < "$result_dir/input.txt" > "$result_dir/events.jsonl" 2> "$result_dir/stderr.txt" \
   || run_status=$?
 
@@ -126,7 +173,7 @@ if jq -e 'select(.type == "turn.failed" or .type == "error")' \
   audit="$audit; run reported failure"
 fi
 
-if [[ ! -s "$result_dir/answer.txt" ]]; then
+if [[ ! -s "$answer_file" ]]; then
   audit="$audit; no final answer saved"
 fi
 
@@ -145,5 +192,5 @@ fi
 
 cat "$result_dir/summary.txt"
 printf 'Read %s and %s before assigning a review status.\n' \
-  "$result_dir/answer.txt" "$result_dir/events.jsonl"
+  "$answer_file" "$result_dir/events.jsonl"
 exit "$run_status"
