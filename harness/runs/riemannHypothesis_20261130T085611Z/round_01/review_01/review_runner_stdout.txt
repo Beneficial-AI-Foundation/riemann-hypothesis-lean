@@ -1,0 +1,12 @@
+Working directory: /tmp/informal-review.VUEmxPko
+Results: /home/zhang-liao/riemann-hypothesis-lean/harness/reviews/riemannHypothesis_20261130T085611Z_round_01_20261130T085905Z_UBbFZP
+Run time (UTC): 20261130T085905Z
+Target: riemannHypothesis
+Gap count: 2
+Exit status: 0
+Workspace: /tmp/informal-review.VUEmxPko
+Sketch SHA-256: a7ca7f0138c7f2868f5204f0e0ffd4003bc539354e8e3016ce26493c7cedcc75
+Input SHA-256: 5e048fefcc88591b59b17ab9cb6d1642d1e11f755ca7ead17ad36b492c827f14
+Audit: no tool items observed in JSONL
+Interpretation: behavioral check only; filesystem read access is not blocked.
+Read /home/zhang-liao/riemann-hypothesis-lean/harness/reviews/riemannHypothesis_20261130T085611Z_round_01_20261130T085905Z_UBbFZP/answer.json and /home/zhang-liao/riemann-hypothesis-lean/harness/reviews/riemannHypothesis_20261130T085611Z_round_01_20261130T085905Z_UBbFZP/events.jsonl before assigning a review status.

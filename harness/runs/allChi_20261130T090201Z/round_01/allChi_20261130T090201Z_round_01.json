@@ -1,0 +1,16 @@
+{
+  "schema": "informal-proof-sketch/v2",
+  "target": "allChi",
+  "source_file": "src/Supplements/Kernels/MainTheorems.lean",
+  "source_sha256": "1e734200b9b6a6d2a968743bd0c433d614bd6606cf538ac6d4f0ff70044dde53",
+  "format": "latex",
+  "sketch_sha256": "4e0c1c6c15883019f7a97b084eb42954c9824287723b63e3686a9f11a2a9b78a",
+  "gap_count": 1,
+  "gap_numbers": [
+    1
+  ],
+  "word_count": 361,
+  "pdf_compiled": true,
+  "review_status": "passed_informal_reconstructibility_review",
+  "review_record": "harness/reviews/allChi_20261130T090201Z_round_01_20261130T090400Z_9rQ7LS"
+}

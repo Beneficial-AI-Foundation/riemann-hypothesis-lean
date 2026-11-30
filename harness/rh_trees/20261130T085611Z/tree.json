@@ -1,0 +1,453 @@
+{
+  "schema": "rh-sketch-tree/v1",
+  "root": "riemannHypothesis",
+  "max_nodes": 10,
+  "word_limit_per_node": 500,
+  "nodes": [
+    {
+      "name": "riemannHypothesis",
+      "source": "src/Main.lean",
+      "line": 4,
+      "local_status": "passed",
+      "local_run": "harness/runs/riemannHypothesis_20261130T085611Z/run.json",
+      "dependencies": [
+        {
+          "name": "rhOfAll",
+          "source": "src/Supplements/Kernels/MainTheorems.lean"
+        }
+      ],
+      "ambiguous_references": []
+    },
+    {
+      "name": "rhOfAll",
+      "source": "src/Supplements/Kernels/MainTheorems.lean",
+      "line": 9,
+      "local_status": "passed",
+      "local_run": "harness/runs/rhOfAll_20261130T085934Z/run.json",
+      "dependencies": [
+        {
+          "name": "Formalism.VW.rh_of_every",
+          "source": "src/Formalism/GammaFactorNonvanishing/CritLine.lean"
+        },
+        {
+          "name": "allChi",
+          "source": "src/Supplements/Kernels/MainTheorems.lean"
+        }
+      ],
+      "ambiguous_references": []
+    },
+    {
+      "name": "Formalism.VW.rh_of_every",
+      "source": "src/Formalism/GammaFactorNonvanishing/CritLine.lean",
+      "line": 29,
+      "local_status": "passed",
+      "local_run": "harness/runs/Formalism_VW_rh_of_every_20261130T090100Z/run.json",
+      "dependencies": [
+        {
+          "name": "Formalism.VW.rh_of_right",
+          "source": "src/Formalism/GammaFactorNonvanishing/RhOfRight.lean"
+        }
+      ],
+      "ambiguous_references": []
+    },
+    {
+      "name": "allChi",
+      "source": "src/Supplements/Kernels/MainTheorems.lean",
+      "line": 7,
+      "local_status": "passed",
+      "local_run": "harness/runs/allChi_20261130T090201Z/run.json",
+      "dependencies": [
+        {
+          "name": "UpperTheory.FinalTheorems.everyCharacter",
+          "source": "src/Development/AutomorphicArithmetic/CharacterBoxes/MainConclusion.lean"
+        }
+      ],
+      "ambiguous_references": []
+    },
+    {
+      "name": "Formalism.VW.rh_of_right",
+      "source": "src/Formalism/GammaFactorNonvanishing/RhOfRight.lean",
+      "line": 5,
+      "local_status": "passed",
+      "local_run": "harness/runs/Formalism_VW_rh_of_right_20261130T090438Z/run.json",
+      "dependencies": [],
+      "ambiguous_references": []
+    },
+    {
+      "name": "UpperTheory.FinalTheorems.everyCharacter",
+      "source": "src/Development/AutomorphicArithmetic/CharacterBoxes/MainConclusion.lean",
+      "line": 10,
+      "local_status": "passed",
+      "local_run": "harness/runs/UpperTheory_FinalTheorems_everyCharacter_20261130T090553Z/run.json",
+      "dependencies": [
+        {
+          "name": "UpperTheory.FinalTheorems.everyCharacter_of_row",
+          "source": "src/Development/AutomorphicArithmetic/CharacterBoxes/MainConclusion.lean"
+        },
+        {
+          "name": "UpperTheory.Gal.Int.galoisLocalGlobalStrong_recParameter",
+          "source": "src/Development/AutomorphicArithmetic/Foundations/GaloisRepresentations/IntegralStructures/RowSrc.lean"
+        }
+      ],
+      "ambiguous_references": []
+    },
+    {
+      "name": "UpperTheory.FinalTheorems.everyCharacter_of_row",
+      "source": "src/Development/AutomorphicArithmetic/CharacterBoxes/MainConclusion.lean",
+      "line": 7,
+      "local_status": "passed",
+      "local_run": "harness/runs/UpperTheory_FinalTheorems_everyCharacter_of_row_20261130T090804Z/run.json",
+      "dependencies": [
+        {
+          "name": "UpperTheory.LiteratureTheorems.every_character_of_literature_of_vWin",
+          "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+        },
+        {
+          "name": "UpperTheory.Zero.LLC.recTExists",
+          "source": "src/Development/AutomorphicArithmetic/Foundations/LocalLanglands/LocalCentralUnits/RecTExists.lean"
+        },
+        {
+          "name": "UpperTheory.One.vwin_of_row",
+          "source": "src/Development/AutomorphicArithmetic/AutomorphicVarieties/ModularityArgument/ThresholdArguments/DenseThresholdCases/VwinOfRow.lean"
+        }
+      ],
+      "ambiguous_references": []
+    },
+    {
+      "name": "UpperTheory.Gal.Int.galoisLocalGlobalStrong_recParameter",
+      "source": "src/Development/AutomorphicArithmetic/Foundations/GaloisRepresentations/IntegralStructures/RowSrc.lean",
+      "line": 6,
+      "local_status": "passed",
+      "local_run": "harness/runs/UpperTheory_Gal_Int_galoisLocalGlobalStrong_recParameter_20261130T090904Z/run.json",
+      "dependencies": [
+        {
+          "name": "UpperTheory.Gal.Int.galoisRepresentations_of_thetaLift",
+          "source": "src/Development/AutomorphicArithmetic/Foundations/GaloisRepresentations/IntegralStructures/GaloisRepresentationsOfThetaLift.lean"
+        },
+        {
+          "name": "UpperTheory.TP.K.tLiftK",
+          "source": "src/Development/AutomorphicArithmetic/Foundations/GaloisRepresentations/ThetaParseval/ThetaKernels/TLiftK.lean"
+        }
+      ],
+      "ambiguous_references": []
+    },
+    {
+      "name": "UpperTheory.LiteratureTheorems.every_character_of_literature_of_vWin",
+      "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean",
+      "line": 810,
+      "local_status": "passed",
+      "local_run": "harness/runs/UpperTheory_LiteratureTheorems_every_character_of_literature_of_vWin_20261130T091010Z/run.json",
+      "dependencies": [
+        {
+          "name": "UpperTheory.Lit.every_character_of_theta_integrals_local_matching",
+          "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/SiegelEisensteinSecondTermHypotheses.lean"
+        },
+        {
+          "name": "UpperTheory.LiteratureTheorems.published_results_eigen",
+          "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+        },
+        {
+          "name": "UpperTheory.LiteratureTheorems.published_results_first",
+          "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+        },
+        {
+          "name": "UpperTheory.LiteratureTheorems.theta_integrals_agree_and_local_matching_of_literature",
+          "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+        },
+        {
+          "name": "SelfIntersectionVolumeEstimates.topCovolSlim2_use_alt_alt",
+          "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/TopCovolSlim2Use.lean"
+        },
+        {
+          "name": "UpperTheory.LiteratureTheorems.resolution_char_zero_of_literature",
+          "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+        },
+        {
+          "name": "UpperTheory.LiteratureTheorems.principalisation_char_zero_of_literature",
+          "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+        },
+        {
+          "name": "UpperTheory.LiteratureTheorems.poincare_lelong_inv_of_literature",
+          "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+        },
+        {
+          "name": "PositivityTheory.Pf1.HilbertSamuelMoriwaki.hsUse_outright",
+          "source": "src/Development/WeilBound/CoreStatements/AutomorphicKernels/MoriwakiBigness/MoriwakiBigTheorem/Outright.lean"
+        },
+        {
+          "name": "PositivityTheory.Pf1.HilbertSamuelMoriwaki.moriwakiBig_outright",
+          "source": "src/Development/WeilBound/CoreStatements/AutomorphicKernels/MoriwakiBigness/MoriwakiBigTheorem/Outright.lean"
+        },
+        {
+          "name": "UpperTheory.LiteratureTheorems.fargues_exact_of_literature",
+          "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+        },
+        {
+          "name": "UpperTheory.LiteratureTheorems.zarhin_statement",
+          "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+        },
+        {
+          "name": "UpperTheory.LiteratureTheorems.nef_rr_of_literature",
+          "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+        },
+        {
+          "name": "UpperTheory.LiteratureTheorems.siegel_toroidal_integral_of_literature",
+          "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+        },
+        {
+          "name": "UpperTheory.LiteratureTheorems.toroidal_for_fan_ks_of_literature",
+          "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+        },
+        {
+          "name": "UpperTheory.LiteratureTheorems.semi_abelian_lie_seminegative_of_literature",
+          "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+        },
+        {
+          "name": "UpperTheory.LiteratureTheorems.point_separation_pair_of_literature",
+          "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+        },
+        {
+          "name": "UpperTheory.LiteratureTheorems.ar_degree_of_literature",
+          "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+        },
+        {
+          "name": "UpperTheory.LiteratureTheorems.published_results_arithmetic",
+          "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+        },
+        {
+          "name": "UpperTheory.LiteratureTheorems.grothendieck_deformation_of_literature",
+          "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+        },
+        {
+          "name": "UpperTheory.LiteratureTheorems.local_langlands_gl_recT_exists_of_literature",
+          "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+        }
+      ],
+      "ambiguous_references": []
+    },
+    {
+      "name": "UpperTheory.Zero.LLC.recTExists",
+      "source": "src/Development/AutomorphicArithmetic/Foundations/LocalLanglands/LocalCentralUnits/RecTExists.lean",
+      "line": 20,
+      "local_status": "passed",
+      "local_run": "harness/runs/UpperTheory_Zero_LLC_recTExists_20261130T091504Z/run.json",
+      "dependencies": [
+        {
+          "name": "UpperTheory.Zero.LLC.artEx",
+          "source": "src/Development/AutomorphicArithmetic/Foundations/LocalLanglands/LocalCentralUnits/ArtEx.lean"
+        },
+        {
+          "name": "UpperTheory.Zero.LLC.cuspEx",
+          "source": "src/Development/AutomorphicArithmetic/Foundations/LocalLanglands/LocalCentralUnits/CuspEx.lean"
+        },
+        {
+          "name": "GlobalTheory.LocLanglands.exists_isLExt",
+          "source": "src/Development/AbelianVarietyTheory/Proofs/InertiaEigenvalues/LanglandsExtensionUniqueOnCuspidal.lean"
+        },
+        {
+          "name": "UpperTheory.Zero.LLC.Pr.exh",
+          "source": "src/Development/AutomorphicArithmetic/Foundations/LocalLanglands/Multi.lean"
+        },
+        {
+          "name": "UpperTheory.Zero.LLC.Pr.multi",
+          "source": "src/Development/AutomorphicArithmetic/Foundations/LocalLanglands/Multi.lean"
+        },
+        {
+          "name": "UpperTheory.Zero.LLC.extDim",
+          "source": "src/Development/AutomorphicArithmetic/Foundations/LocalLanglands/LocalCentralUnits/ExtDim.lean"
+        },
+        {
+          "name": "UpperTheory.Zero.LLC.extTw",
+          "source": "src/Development/AutomorphicArithmetic/Foundations/LocalLanglands/LocalCentralUnits/RcTwOfSegments.lean"
+        },
+        {
+          "name": "UpperTheory.One.M.Old.absCentral",
+          "source": "src/Development/AutomorphicArithmetic/Foundations/UnitarySphericalFixing/SatakeParameters/AbsCentral.lean"
+        },
+        {
+          "name": "UpperTheory.Zero.LLC.extDual",
+          "source": "src/Development/AutomorphicArithmetic/Foundations/LocalLanglands/LocalCentralUnits/ExtDual.lean"
+        },
+        {
+          "name": "UpperTheory.Zero.LLC.extInj",
+          "source": "src/Development/AutomorphicArithmetic/Foundations/LocalLanglands/LocalCentralUnits/ExtInj.lean"
+        },
+        {
+          "name": "UpperTheory.Zero.LLC.extDepth",
+          "source": "src/Development/AutomorphicArithmetic/Foundations/LocalLanglands/LocalCentralUnits/ExtDepth.lean"
+        },
+        {
+          "name": "GlobalTheory.SmGL.Segment.isCusp_first",
+          "source": "src/Development/AbelianVarietyTheory/Definitions/NonGaloisDescent/NonemptyEquivMultiProdOne.lean"
+        },
+        {
+          "name": "UpperTheory.Zero.LLC.typeIff",
+          "source": "src/Development/AutomorphicArithmetic/Foundations/LocalLanglands/LocalCentralUnits/TypeIff.lean"
+        },
+        {
+          "name": "DiscreteGroups.sglob.DzLc.isCuspidal_of_inflates",
+          "source": "src/Development/DiscreteGroups/GlobalIrreducibility/DzLCusp.lean"
+        }
+      ],
+      "ambiguous_references": []
+    }
+  ],
+  "frontier": [
+    {
+      "name": "UpperTheory.One.vwin_of_row",
+      "source": "src/Development/AutomorphicArithmetic/AutomorphicVarieties/ModularityArgument/ThresholdArguments/DenseThresholdCases/VwinOfRow.lean"
+    },
+    {
+      "name": "UpperTheory.Gal.Int.galoisRepresentations_of_thetaLift",
+      "source": "src/Development/AutomorphicArithmetic/Foundations/GaloisRepresentations/IntegralStructures/GaloisRepresentationsOfThetaLift.lean"
+    },
+    {
+      "name": "UpperTheory.TP.K.tLiftK",
+      "source": "src/Development/AutomorphicArithmetic/Foundations/GaloisRepresentations/ThetaParseval/ThetaKernels/TLiftK.lean"
+    },
+    {
+      "name": "UpperTheory.Lit.every_character_of_theta_integrals_local_matching",
+      "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/SiegelEisensteinSecondTermHypotheses.lean"
+    },
+    {
+      "name": "UpperTheory.LiteratureTheorems.published_results_eigen",
+      "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+    },
+    {
+      "name": "UpperTheory.LiteratureTheorems.published_results_first",
+      "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+    },
+    {
+      "name": "UpperTheory.LiteratureTheorems.theta_integrals_agree_and_local_matching_of_literature",
+      "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+    },
+    {
+      "name": "SelfIntersectionVolumeEstimates.topCovolSlim2_use_alt_alt",
+      "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/TopCovolSlim2Use.lean"
+    },
+    {
+      "name": "UpperTheory.LiteratureTheorems.resolution_char_zero_of_literature",
+      "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+    },
+    {
+      "name": "UpperTheory.LiteratureTheorems.principalisation_char_zero_of_literature",
+      "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+    },
+    {
+      "name": "UpperTheory.LiteratureTheorems.poincare_lelong_inv_of_literature",
+      "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+    },
+    {
+      "name": "PositivityTheory.Pf1.HilbertSamuelMoriwaki.hsUse_outright",
+      "source": "src/Development/WeilBound/CoreStatements/AutomorphicKernels/MoriwakiBigness/MoriwakiBigTheorem/Outright.lean"
+    },
+    {
+      "name": "PositivityTheory.Pf1.HilbertSamuelMoriwaki.moriwakiBig_outright",
+      "source": "src/Development/WeilBound/CoreStatements/AutomorphicKernels/MoriwakiBigness/MoriwakiBigTheorem/Outright.lean"
+    },
+    {
+      "name": "UpperTheory.LiteratureTheorems.fargues_exact_of_literature",
+      "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+    },
+    {
+      "name": "UpperTheory.LiteratureTheorems.zarhin_statement",
+      "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+    },
+    {
+      "name": "UpperTheory.LiteratureTheorems.nef_rr_of_literature",
+      "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+    },
+    {
+      "name": "UpperTheory.LiteratureTheorems.siegel_toroidal_integral_of_literature",
+      "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+    },
+    {
+      "name": "UpperTheory.LiteratureTheorems.toroidal_for_fan_ks_of_literature",
+      "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+    },
+    {
+      "name": "UpperTheory.LiteratureTheorems.semi_abelian_lie_seminegative_of_literature",
+      "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+    },
+    {
+      "name": "UpperTheory.LiteratureTheorems.point_separation_pair_of_literature",
+      "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+    },
+    {
+      "name": "UpperTheory.LiteratureTheorems.ar_degree_of_literature",
+      "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+    },
+    {
+      "name": "UpperTheory.LiteratureTheorems.published_results_arithmetic",
+      "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+    },
+    {
+      "name": "UpperTheory.LiteratureTheorems.grothendieck_deformation_of_literature",
+      "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+    },
+    {
+      "name": "UpperTheory.LiteratureTheorems.local_langlands_gl_recT_exists_of_literature",
+      "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean"
+    },
+    {
+      "name": "UpperTheory.Zero.LLC.artEx",
+      "source": "src/Development/AutomorphicArithmetic/Foundations/LocalLanglands/LocalCentralUnits/ArtEx.lean"
+    },
+    {
+      "name": "UpperTheory.Zero.LLC.cuspEx",
+      "source": "src/Development/AutomorphicArithmetic/Foundations/LocalLanglands/LocalCentralUnits/CuspEx.lean"
+    },
+    {
+      "name": "GlobalTheory.LocLanglands.exists_isLExt",
+      "source": "src/Development/AbelianVarietyTheory/Proofs/InertiaEigenvalues/LanglandsExtensionUniqueOnCuspidal.lean"
+    },
+    {
+      "name": "UpperTheory.Zero.LLC.Pr.exh",
+      "source": "src/Development/AutomorphicArithmetic/Foundations/LocalLanglands/Multi.lean"
+    },
+    {
+      "name": "UpperTheory.Zero.LLC.Pr.multi",
+      "source": "src/Development/AutomorphicArithmetic/Foundations/LocalLanglands/Multi.lean"
+    },
+    {
+      "name": "UpperTheory.Zero.LLC.extDim",
+      "source": "src/Development/AutomorphicArithmetic/Foundations/LocalLanglands/LocalCentralUnits/ExtDim.lean"
+    },
+    {
+      "name": "UpperTheory.Zero.LLC.extTw",
+      "source": "src/Development/AutomorphicArithmetic/Foundations/LocalLanglands/LocalCentralUnits/RcTwOfSegments.lean"
+    },
+    {
+      "name": "UpperTheory.One.M.Old.absCentral",
+      "source": "src/Development/AutomorphicArithmetic/Foundations/UnitarySphericalFixing/SatakeParameters/AbsCentral.lean"
+    },
+    {
+      "name": "UpperTheory.Zero.LLC.extDual",
+      "source": "src/Development/AutomorphicArithmetic/Foundations/LocalLanglands/LocalCentralUnits/ExtDual.lean"
+    },
+    {
+      "name": "UpperTheory.Zero.LLC.extInj",
+      "source": "src/Development/AutomorphicArithmetic/Foundations/LocalLanglands/LocalCentralUnits/ExtInj.lean"
+    },
+    {
+      "name": "UpperTheory.Zero.LLC.extDepth",
+      "source": "src/Development/AutomorphicArithmetic/Foundations/LocalLanglands/LocalCentralUnits/ExtDepth.lean"
+    },
+    {
+      "name": "GlobalTheory.SmGL.Segment.isCusp_first",
+      "source": "src/Development/AbelianVarietyTheory/Definitions/NonGaloisDescent/NonemptyEquivMultiProdOne.lean"
+    },
+    {
+      "name": "UpperTheory.Zero.LLC.typeIff",
+      "source": "src/Development/AutomorphicArithmetic/Foundations/LocalLanglands/LocalCentralUnits/TypeIff.lean"
+    },
+    {
+      "name": "DiscreteGroups.sglob.DzLc.isCuspidal_of_inflates",
+      "source": "src/Development/DiscreteGroups/GlobalIrreducibility/DzLCusp.lean"
+    }
+  ],
+  "status": "node_limit_reached",
+  "dependency_discovery": "source-reference heuristic",
+  "coverage_note": "References found in proof source; this is not an exhaustive Lean dependency audit",
+  "nodes_needing_review": []
+}

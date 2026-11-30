@@ -15,6 +15,11 @@ from contextlib import nullcontext
 from datetime import datetime, timezone
 from pathlib import Path
 
+try:
+    from .allowed_facts import inventory
+except ImportError:
+    from allowed_facts import inventory
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SOURCE = ROOT / "src/Development/AbelianVarietyTheory/Proofs/TwistedOperators/MemKerPD.lean"
@@ -286,13 +291,15 @@ def main() -> None:
             record = json.loads(prior.read_text(encoding="utf-8"))
             if (record.get("target") == args.target
                     and record.get("source_sha256") == source_hash
-                    and record.get("status") == "passed"):
+                    and record.get("summarizer_prompt_sha256") == digest(prompt_bytes)
+                    and record.get("schema") == "informal-sketch-loop/v3"
+                    and record.get("status") == "local_informal_passed"):
                 print(f"Already passed: {prior}\nUse --force to repeat, or select another target.")
                 return
     run_dir = ROOT / "harness/runs" / f"{slug}_{stamp}"
     run_dir.mkdir(parents=True, exist_ok=False)
     run = {
-        "schema": "informal-sketch-loop/v2", "target": args.target,
+        "schema": "informal-sketch-loop/v3", "target": args.target,
         "source": str(source.relative_to(ROOT)) if source.is_relative_to(ROOT) else str(source),
         "source_sha256": source_hash, "summarizer_prompt_sha256": digest(prompt_bytes),
         "overall_prompt_sha256": digest(overall_prompt_bytes),
@@ -379,6 +386,7 @@ def main() -> None:
             try:
                 numbers, words = validate_sketch(sketch, sketch_path, first_gap,
                                                  allow_no_gaps=blind)
+                allowed_facts = inventory(sketch, args.target)
                 compile_sketch(sketch_path)
             except ValueError as exc:
                 record.update(status="invalid_sketch", issue=str(exc))
@@ -388,17 +396,19 @@ def main() -> None:
                 continue
             next_gap += len(numbers)
             metadata = {
-                "schema": "informal-proof-sketch/v2", "target": goal,
+                "schema": "informal-proof-sketch/v3", "target": goal,
                 "source_file": run["source"], "source_sha256": source_hash,
                 "format": "latex", "sketch_sha256": digest(sketch_path.read_bytes()),
                 "gap_count": len(numbers), "gap_numbers": numbers,
+                "allowed_facts": allowed_facts,
                 "word_count": words, "pdf_compiled": True,
                 "review_status": "draft_not_reviewed",
             }
             metadata_path = sketch_path.with_suffix(".json")
             write_json(metadata_path, metadata)
             record.update(status="reviewing", sketch=str(sketch_path.relative_to(ROOT)),
-                          gap_numbers=numbers, word_count=words, pdf_compiled=True)
+                          gap_numbers=numbers, allowed_facts=allowed_facts,
+                          word_count=words, pdf_compiled=True)
             save()
             progress(number, f"草图已生成；复核 {len(numbers)} 个 Gap")
             goal_file = None
@@ -432,8 +442,8 @@ def main() -> None:
                 if passed:
                     if digest(source.read_bytes()) != source_hash:
                         raise RuntimeError("source changed during review")
-                    record["status"] = "passed"
-                    metadata["review_status"] = "passed_informal_reconstructibility_review"
+                    record["status"] = "local_informal_passed"
+                    metadata["review_status"] = "local_informal_passed"
                     metadata["review_record"] = verdict["review_dir"]
                     write_json(metadata_path, metadata)
                     save()
@@ -525,7 +535,7 @@ def main() -> None:
 
     try:
         passed, _ = solve(args.target, 0)
-        run["status"] = "passed" if passed else "round_limit_reached"
+        run["status"] = "local_informal_passed" if passed else "round_limit_reached"
     except Exception as exc:
         run["status"] = "error"
         run["error"] = str(exc)

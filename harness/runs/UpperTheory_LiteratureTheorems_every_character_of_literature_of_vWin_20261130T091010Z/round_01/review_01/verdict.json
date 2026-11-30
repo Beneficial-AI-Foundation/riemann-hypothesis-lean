@@ -1,0 +1,17 @@
+{
+  "conditional_argument_closes": false,
+  "conditional_argument": "Fix O and assume VWin at exponent 401 for every primitive character. The literature assemblies supply P, F, the Eisenstein and Siegel–Weil inputs, and the arithmetic inputs. Theta comparison gives agreement and local matching, and the covolume theorem gives the closed covolume bound. The local Langlands bridge passes through the existence witness supplied by O. Local linkage gives the two- and three-place bounds for each dependence parameter. An admissible grid level at or above the maximum of the evaluation and row-function thresholds meets both threshold requirements. With the linked bundles supplied by the covolume bound, the stated definite-side existence theorem gives the witness with the closed N-link condition. The Green bridge and shape application require Green regularity in addition to this witness. The sketch supplies no premise or derivation establishing that regularity, so TopG remains unproved even with Gap 1 assumed. If Green regularity were supplied, the shape application would give TopG, and VWin would supply the hosts at λ = 3/2 for every primitive character. The analytic reduction would then give primitive nonvanishing for Re s > 1/2 away from the principal pair at s = 1. For arbitrary N ≥ 1, χ modulo N, and s satisfying the target conditions, let ψ be the primitive inducer of χ. Gap 1 would put (ψ, s) in this primitive range and make the finite Euler product nonzero. The level-change identity would then express L(χ, s) as a product of two nonzero numbers.",
+  "gap_reviews": [
+    {
+      "number": 1,
+      "status": "proved informally",
+      "proof": "Take any N, χ, ψ, and s satisfying the stated hypotheses. If s ≠ 1, the first disjunction holds. If s = 1, the hypothesis gives χ ≠ 1. The principal primitive character induces the principal character modulo N, so ψ must be nonprincipal in this case. For each prime p dividing N, the definition p⁻ˢ = exp(−s log p) gives |ψ(p)p⁻ˢ| ≤ p⁻ᴿᵉ ˢ < 1, since |ψ(p)| ≤ 1, p ≥ 2, and Re s > 1/2. Thus no factor 1 − ψ(p)p⁻ˢ vanishes. There are finitely many such primes, and the empty product for N = 1 is 1, so the product is nonzero in every case."
+    }
+  ],
+  "full_argument_closes": false,
+  "full_argument": "The allowed assemblies, comparisons, linkage, and definite-side existence theorem give the witness with the closed N-link condition. VWin also gives the required hosts for every primitive character. The proof of Gap 1 discharges both level-change requirements for every pair (χ, s) in the target. The argument stops at the Green bridge because its regularity hypothesis is unestablished. Consequently the shape application cannot supply TopG, and the analytic reduction has not yielded the primitive nonvanishing needed in the level-change identity.",
+  "issues": [
+    "Green regularity is required separately by the Green bridge and shape application. No allowed fact supplies it from O, VWin, or the definite-side witness."
+  ],
+  "review_dir": "harness/reviews/UpperTheory_LiteratureTheorems_every_character_of_literature_of_vWin_20261130T091010Z_round_01_20261130T091133Z_qNNCRb"
+}

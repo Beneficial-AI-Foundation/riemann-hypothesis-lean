@@ -8,6 +8,7 @@ record, not a proof certificate or a complete Lean dependency audit.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -81,6 +82,18 @@ def declaration_body(node: dict) -> str:
     return block[marker + 2:]
 
 
+def declaration_statement(node: dict) -> str:
+    """Return the written declaration header, not its elaborated Lean type."""
+    lines = (ROOT / node["source"]).read_text(encoding="utf-8").splitlines()
+    start = node["line"] - 1
+    end = next((i for i in range(start + 1, len(lines)) if NEXT_COMMAND.match(lines[i])), len(lines))
+    block = "\n".join(lines[start:end])
+    marker = block.find(":=")
+    if marker < 0:
+        raise ValueError(f"cannot locate declaration header for {node['name']}")
+    return block[:marker].strip()
+
+
 def project_dependencies(node: dict, index: dict[str, list[dict]]) -> tuple[list[dict], list[str]]:
     body = re.sub(r"/-.*?-/", " ", declaration_body(node), flags=re.S)
     body = re.sub(r"--[^\n]*", "", body)
@@ -113,6 +126,81 @@ def project_dependencies(node: dict, index: dict[str, list[dict]]) -> tuple[list
         elif len(candidates) > 1:
             ambiguous.add(token)
     return list(dependencies.values()), sorted(ambiguous)
+
+
+def resolve_allowed_facts(facts: list[dict], index: dict[str, list[dict]],
+                          target: str) -> tuple[list[dict], list[dict]]:
+    """Bind explicit theorem names conservatively; never infer proof from a name."""
+    dependencies: list[dict] = []
+    resolved: list[dict] = []
+    for fact in facts:
+        item = dict(fact)
+        name = item.get("lean_name")
+        if item.get("kind") == "theorem" and name:
+            matches = [qualified(candidate) for candidate in index.get(name.rsplit(".", 1)[-1], [])]
+            matches = [candidate for candidate in matches if candidate["name"] == name]
+            if name == target:
+                item["audit_status"] = "rejected_self_dependency"
+            elif len(matches) == 1:
+                candidate = matches[0]
+                source = ROOT / candidate["source"]
+                item.update(source=candidate["source"], line=candidate["line"],
+                            source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+                            lean_declaration=declaration_statement(candidate),
+                            lean_type=None, claim_match_status="pending",
+                            audit_status="pending_dependency", verification_level=None)
+                dependencies.append(candidate)
+            else:
+                item["audit_status"] = "unresolved_declaration"
+        elif item.get("kind") in ("definition", "axiom"):
+            # This scanner indexes only project theorem/lemma declarations.
+            item["audit_status"] = "unresolved_declaration"
+        resolved.append(item)
+    return resolved, dependencies
+
+
+def dependency_state(nodes: list[dict]) -> tuple[dict[str, str], list[list[str]]]:
+    """Propagate local failures and report cycles; no dependency is auto-verified."""
+    by_name = {node["name"]: node for node in nodes}
+    state: dict[str, str] = {}
+    cycles: list[list[str]] = []
+    active: list[str] = []
+
+    def visit(name: str) -> str:
+        if name in active:
+            cycle = active[active.index(name):] + [name]
+            if cycle not in cycles:
+                cycles.append(cycle)
+            return "cycle"
+        if name in state:
+            return state[name]
+        node = by_name.get(name)
+        if node is None:
+            return "pending_dependency"
+        active.append(name)
+        children = [visit(dep["name"]) for dep in node.get("dependencies", [])]
+        active.pop()
+        if node["local_status"] != "local_informal_passed":
+            status = "local_review_failed"
+        elif node.get("ambiguous_references") or any(
+            fact.get("audit_status") not in ("pending_dependency", "trusted_background")
+            for fact in node.get("allowed_facts", [])
+        ):
+            status = "unresolved_facts"
+        elif "cycle" in children:
+            status = "cycle"
+        elif any(child in ("local_review_failed", "blocked_by_dependency") for child in children):
+            status = "blocked_by_dependency"
+        elif children:
+            status = "conditional_on_dependencies"
+        else:
+            status = "dependency_audit_incomplete"
+        state[name] = status
+        return status
+
+    for name in by_name:
+        visit(name)
+    return state, cycles
 
 
 def find_root(index: dict[str, list[dict]]) -> dict:
@@ -152,7 +240,7 @@ def run_local(node: dict, args: argparse.Namespace) -> tuple[str, str | None]:
     # A previous local pass can be reused. It is still only a node-level pass.
     if "Already passed:" in output:
         path = Path(output.split("Already passed: ", 1)[1].splitlines()[0])
-        return "passed", str(path.relative_to(ROOT))
+        return "local_informal_passed", str(path.relative_to(ROOT))
     return "error", None
 
 
@@ -188,11 +276,11 @@ def main(argv: list[str] | None = None) -> None:
     directory.mkdir(parents=True, exist_ok=False)
     queue = deque([root])
     seen: set[tuple[str, str]] = set()
-    record = {"schema": "rh-sketch-tree/v1", "root": ROOT_TARGET,
+    record = {"schema": "rh-sketch-tree/v2", "root": ROOT_TARGET,
               "max_nodes": args.max_nodes,
               "word_limit_per_node": 500, "nodes": [], "frontier": [],
-              "status": "running", "dependency_discovery": "source-reference heuristic",
-              "coverage_note": "References found in proof source; this is not an exhaustive Lean dependency audit"}
+              "status": "running", "dependency_discovery": "source-reference heuristic + explicit allowed facts",
+              "coverage_note": "Source scan and sketch inventory are not an exhaustive Lean dependency audit"}
     path = directory / "tree.json"
     print(f"依赖树运行记录：{path}", flush=True)
     while queue and (args.max_nodes is None or len(record["nodes"]) < args.max_nodes):
@@ -206,7 +294,18 @@ def main(argv: list[str] | None = None) -> None:
         try:
             deps, ambiguous = project_dependencies(node, index)
             status, local_run = run_local(node, args)
+            facts: list[dict] = []
+            if local_run and (ROOT / local_run).is_file():
+                local_record = json.loads((ROOT / local_run).read_text(encoding="utf-8"))
+                rounds = [item for item in local_record.get("rounds", [])
+                          if item.get("parent_gap") is None and item.get("status") == "local_informal_passed"]
+                if rounds:
+                    facts, fact_deps = resolve_allowed_facts(rounds[-1].get("allowed_facts", []),
+                                                              index, node["name"])
+                    deps = list({(dep["source"], dep["name"]): dep
+                                 for dep in [*deps, *fact_deps]}.values())
             item = {**node, "local_status": status, "local_run": local_run,
+                    "allowed_facts": facts,
                     "dependencies": [{"name": d["name"], "source": d["source"]} for d in deps],
                     "ambiguous_references": ambiguous}
             record["nodes"].append(item)
@@ -221,7 +320,17 @@ def main(argv: list[str] | None = None) -> None:
         path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     record["status"] = "node_limit_reached" if queue else "source_scan_exhausted"
     record["nodes_needing_review"] = [n["name"] for n in record["nodes"]
-                                      if n["local_status"] != "passed" or n.get("ambiguous_references")]
+                                      if n["local_status"] != "local_informal_passed" or n.get("ambiguous_references")]
+    record["pending_dependencies"] = sorted({dep["name"]
+        for node in record["nodes"] for dep in node.get("dependencies", [])})
+    record["unresolved_facts"] = [dict(node=node["name"], **fact)
+        for node in record["nodes"] for fact in node.get("allowed_facts", [])
+        if fact.get("audit_status") not in ("pending_dependency", "trusted_background")]
+    states, cycles = dependency_state(record["nodes"])
+    for node in record["nodes"]:
+        node["dependency_status"] = states[node["name"]]
+    record["cycles"] = cycles
+    record["overall_status"] = states.get(ROOT_TARGET, "local_review_failed")
     path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Tree: {path}\nStatus: {record['status']}\n"
           f"Reviewed nodes: {len(record['nodes'])}; frontier: {len(queue)}")

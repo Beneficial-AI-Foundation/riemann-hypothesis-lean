@@ -87,13 +87,13 @@ class SketchLoopTest(unittest.TestCase):
                     loop.main()
 
             self.assertIn("第 1/2 轮] 开始：生成定理草图", output.getvalue())
-            self.assertIn("第 1/2 轮] 结束：passed", output.getvalue())
+            self.assertIn("第 1/2 轮] 结束：local_informal_passed", output.getvalue())
             self.assertIn("第 2/2 轮] 开始：盲证 Gap 1", output.getvalue())
-            self.assertIn("第 2/2 轮] 结束：passed", output.getvalue())
+            self.assertIn("第 2/2 轮] 结束：local_informal_passed", output.getvalue())
 
             record = json.loads(next((root / "harness/runs").glob("*/run.json"))
                                 .read_text(encoding="utf-8"))
-            self.assertEqual(record["status"], "passed")
+            self.assertEqual(record["status"], "local_informal_passed")
             self.assertEqual([r["mode"] for r in record["rounds"]],
                              ["source_aware_sketch", "blind_no_gap_proof"])
             self.assertEqual([blind for blind, _ in generated], [False, True])
@@ -185,7 +185,7 @@ class SketchLoopTest(unittest.TestCase):
             runs = list((root / "harness/runs").glob("*/run.json"))
             self.assertEqual(len(runs), 1)
             record = json.loads(runs[0].read_text(encoding="utf-8"))
-            self.assertEqual(record["status"], "passed")
+            self.assertEqual(record["status"], "local_informal_passed")
             self.assertEqual(record["rounds"][1]["mode"], "blind_no_gap_proof")
             self.assertEqual(record["rounds"][2]["parent_gap"], 1)
             self.assertEqual(record["rounds"][2]["gap_numbers"], [3, 4])
@@ -243,7 +243,7 @@ class SketchLoopTest(unittest.TestCase):
             self.assertIn("Add the missing hypothesis", generator_prompts[1])
             record = json.loads(next((root / "harness/runs").glob("*/run.json"))
                                 .read_text(encoding="utf-8"))
-            self.assertEqual(record["status"], "passed")
+            self.assertEqual(record["status"], "local_informal_passed")
             self.assertEqual(record["rounds"][0]["overall_decisions"][0]["action"], "revise_sketch")
             self.assertEqual(record["rounds"][1]["parent_gap"], None)
 
@@ -304,7 +304,7 @@ class SketchLoopTest(unittest.TestCase):
             self.assertIn("Repair the parent route", generated[3])
             record = json.loads(next((root / "harness/runs").glob("*/run.json"))
                                 .read_text(encoding="utf-8"))
-            self.assertEqual(record["status"], "passed")
+            self.assertEqual(record["status"], "local_informal_passed")
             self.assertEqual([round_["parent_gap"] for round_ in record["rounds"]],
                              [None, 1, 1, None])
 

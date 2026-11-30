@@ -1,0 +1,9 @@
+Run time (UTC): 20261130T091434Z
+Target: UpperTheory.LiteratureTheorems.every_character_of_literature_of_vWin
+Gap count: 1
+Exit status: 0
+Workspace: /tmp/informal-review.mMFjC1Lc
+Sketch SHA-256: 4278e0f2a3baec9d95b0ac820cd996e4039e326ea2c9e3083f43a8edc0a151af
+Input SHA-256: b61b41924c02458fb56491f65fc6cd015c2f5ce6c2ce364063b2a30de77ca5ac
+Audit: no tool items observed in JSONL
+Interpretation: behavioral check only; filesystem read access is not blocked.

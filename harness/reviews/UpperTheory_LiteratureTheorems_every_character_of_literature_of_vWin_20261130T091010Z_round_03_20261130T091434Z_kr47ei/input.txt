@@ -1,0 +1,87 @@
+You are independently checking whether an informal proof sketch can be
+reconstructed. Use only the target and frozen sketch below. Do not call tools,
+search for the original theorem, or use external files. Do not assume the target
+theorem or an equivalent ready-made result.
+
+First assume the exact statements of gaps 2 as temporary premises.
+Using those premises and the sketch's allowed facts, reconstruct the main
+argument to the current goal. Check every intermediate step, quantifier, and
+hypothesis. Report whether this conditional argument closes; identify any
+missing link even if all gaps were assumed true. Do not use the target theorem
+or another unlisted fact as a premise.
+
+Second, try to prove gaps 2 in order. For each gap, give a short,
+checkable informal proof using only the sketch's allowed facts and previously
+proved gaps, plus any independently proved child facts supplied below. If a gap
+fails, state the missing condition or possible counterexample. Mark each gap
+"proved informally", "conditional or doubtful", or "not proved".
+
+Finally, report whether the complete argument closes after discharging every
+gap. A conditional argument can close even when an individual gap remains
+unproved; in that case the complete argument does not close. Do not merely
+assert that any step is obvious.
+
+Target: UpperTheory.LiteratureTheorems.every_character_of_literature_of_vWin (as stated in the frozen sketch).
+
+Frozen sketch (LaTeX source; mathematical content is the review input):
+
+```tex
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\title{Dirichlet Nonvanishing from the Window Hypothesis}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Main line}
+
+Let \(O\) supply Caraiani's dual local--global compatibility, local Langlands existence with its specified laws, and polarized-pair Galois realizations. Assume \(\mathsf{VWin}\), the window hypothesis at exponent \(401\) for every primitive character. The goal is
+\[
+ L(\chi,s)\ne 0
+ \quad\text{for }N\ge 1,\ \chi\bmod N,\ s\in\mathbb C,\
+ \Re s>\tfrac12,\quad (\chi\ne 1\ \lor\ s\ne 1).
+\]
+
+Assemble the third-place unitary hypotheses \(P\) and theta local inputs \(F\) from \(O\) and the literature. Use local Langlands existence directly from \(O\). Convert the Green regular-character field of \(P\) to polynomial-indexed Green data. Obtain theta-integral agreement and local matching from the Eisenstein and Siegel--Weil inputs, and the closed covolume bound from the arithmetic inputs.
+
+Use agreement and matching to construct rational test rows, Fourier coefficient fits, and an evaluation grid. The maximum of the evaluation and row-function thresholds makes both constructions valid on the same grid. At that parameter, local linkage supplies the closed two- and three-place norm conditions. The covolume bound supplies linked bundles on the grid. Together these yield a definite-side witness with the closed \(N\)-link condition.
+
+The shape theorem applies to this witness with the Green data and gives family connectedness \(\mathsf{TopG}\). The window supplies hosts for each primitive character at \(\lambda=3/2>1\). The analytic reduction gives primitive nonvanishing. For arbitrary \(\chi\), apply it to the primitive inducer \(\psi\), then use Gap~2 and the level-change formula.
+
+\section*{Gaps to prove independently}
+
+\paragraph{Gap 2.}
+Let \(N\ge 1\), let \(\chi\) be a Dirichlet character modulo \(N\), let \(\psi\) be its primitive inducer, and let \(s\in\mathbb C\) satisfy \(\Re s>1/2\) and \((\chi\ne 1\lor s\ne 1)\). Prove
+\[
+ (\psi\ne 1\lor s\ne 1)
+ \quad\text{and}\quad
+ \prod_{\substack{p\mid N\\p\ \mathrm{prime}}}
+ (1-\psi(p)p^{-s})\ne 0.
+\]
+The first conclusion permits level change. The second preserves nonvanishing.
+
+\section*{Allowed facts}
+
+\begin{itemize}
+\item The literature assemblies give \(P,F\) from \(O\), with the unconditional Green regular-character theorem in \(P\). The Green bridge converts its Frobenius-orbit labels to polynomial labels.
+\item The Eisenstein and Siegel--Weil comparison gives agreement and matching. The Hodge-bundle and arithmetic covolume theorem gives the closed bound. Local Langlands and the local compatibility inputs give linkage at every dependence parameter.
+\item The test-row, grid, row-function, and linked-bundle constructions give the definite-side witness from the synchronized data above. The closed-link shape theorem gives \(\mathsf{TopG}\) from that witness and Green data. Window host supply and the analytic reduction give primitive nonvanishing from \(\mathsf{TopG}\) and the hosts.
+\item Inducing a principal character gives a principal character, and \(|\psi(p)|\le 1\). If \(\psi\ne 1\) or \(s\ne 1\), level change gives
+\[
+ L(\chi,s)=L(\psi,s)
+ \prod_{\substack{p\mid N\\p\ \mathrm{prime}}}
+ (1-\psi(p)p^{-s}).
+\]
+\end{itemize}
+
+\end{document}
+```
+
+Return only a JSON object. Put the argument under the temporary gap premises
+in conditional_argument and its result in conditional_argument_closes. Then
+give one gap_reviews entry per numbered gap, in order, with the actual informal
+proof or failed attempt in each proof field. Put the final reconstructed
+argument in full_argument and concrete problems in issues. Set
+full_argument_closes to true only if the conditional argument closes and every
+gap has been proved.

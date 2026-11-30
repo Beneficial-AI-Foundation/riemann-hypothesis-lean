@@ -1,0 +1,50 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\title{Dirichlet Nonvanishing from the Window Hypothesis}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Main line}
+
+Let \(O\) supply Caraiani's dual compatibility, local Langlands existence with its specified laws, and polarized-pair Galois realizations. Assume \(\mathsf{VWin}\), the window hypothesis at exponent \(401\) for every primitive character. The goal is
+\[
+ L(\chi,s)\ne0
+ \quad(N\ge1,\ \chi\bmod N,\ \Re s>1/2,\
+             \chi\ne1\ \text{or}\ s\ne1).
+\]
+
+Assemble the third-place unitary hypotheses \(P\) and theta local inputs \(F\). Put the unconditional Green regular-character theorem into the regular-character field of \(P\). Apply the Green bridge to that field to obtain the polynomial-indexed Green data for the shape theorem.
+
+The Eisenstein and Siegel--Weil inputs give theta-integral agreement and local matching. The arithmetic inputs give the closed covolume bound. Use the local Langlands existence statement from \(O\), which the local Langlands bridge returns. Local linkage gives the two- and three-place norm bounds for every dependence parameter.
+
+Agreement and matching enter the construction of rational test rows and an evaluation grid. Take the maximum of the evaluation and row-function thresholds so both constructions work on one grid. The covolume bound supplies linked bundles there. These inputs yield a definite-side witness with the closed \(N\)-link condition.
+
+Apply the shape theorem with the Green data to this witness to obtain family connectedness \(\mathsf{TopG}\). The window supplies hosts for every primitive character at \(\lambda=3/2>1\). The analytic reduction gives primitive nonvanishing in the required range. Gap~2 licenses level change and shows that its Euler product preserves nonvanishing.
+
+\section*{Gaps to prove independently}
+
+\noindent\textbf{Gap 2.}
+Let \(N\ge1\), let \(\chi\) be a Dirichlet character modulo \(N\) with primitive inducer \(\psi\), and let \(s\in\mathbb C\) satisfy \(\Re s>1/2\) and \(\chi\ne1\) or \(s\ne1\), with the disjunction taken as a single condition. Show
+\[
+ (\psi\ne1\ \text{or}\ s\ne1),\qquad
+ \prod_{\substack{p\mid N\\p\ \mathrm{prime}}}
+ (1-\psi(p)p^{-s})\ne0.
+\]
+Use induction of principal characters and \(|\psi(p)|\le1\). The first conclusion permits the level-change identity and the second makes its multiplier nonzero.
+
+\section*{Allowed facts}
+
+\begin{itemize}
+\item The unconditional Green theorem parametrizes cuspidal characters of \(\mathrm{GL}_d(\mathbb F_g)\), for prime \(g\) and \(d>0\), by full Frobenius orbits of characters of \(\mathbb F_{g^d}^{\times}\). Its degree is \(\prod_{i=1}^{d-1}(g^i-1)\), and its value on an element with irreducible characteristic polynomial and root \(z\) is
+\[
+ (-1)^{d-1}\sum_{i=0}^{d-1}\theta(z^{g^i}).
+\]
+The Green bridge converts this parametrization to polynomial labels.
+\item The literature assemblies, theta comparison, closed covolume theorem, local linkage, and definite-side construction supply the inputs and witness described above.
+\item The closed-link shape theorem gives \(\mathsf{TopG}\) from the Green data and the witness. Window host supply and the analytic reduction give primitive nonvanishing from \(\mathsf{TopG}\) and the hosts.
+\item For the primitive inducer \(\psi\), level change gives \(L(\chi,s)=L(\psi,s)\prod_{p\mid N,\ p\ \mathrm{prime}}(1-\psi(p)p^{-s})\) when \(\psi\ne1\) or \(s\ne1\).
+\end{itemize}
+
+\end{document}

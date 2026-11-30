@@ -68,9 +68,14 @@ explicit-target invocation works on one theorem. With neither `--source` nor
 and follows project theorem references. The 500-word limit applies separately
 to each theorem node. The run continues through the discovered references;
 progress and the remaining frontier are recorded in
-`harness/rh_trees/<timestamp>/tree.json`. This source
-scan is exploratory and is not an exhaustive Lean dependency audit.
-A passed target is skipped on later invocations unless `--force` is given.
+`harness/rh_trees/<timestamp>/tree.json`. New sketches inventory each
+`Allowed facts` item. Project theorem names that resolve uniquely are added
+to the dependency queue; unresolved names and prose remain pending. The
+single-node result is `local_informal_passed`, while the tree records
+`pending_dependencies`, `unresolved_facts`, and a separate `overall_status`.
+Name resolution does not verify that the prose claim matches the Lean type,
+and source scanning is not an exhaustive Lean dependency audit. A locally
+passed target is skipped on later invocations unless `--force` is given.
 
 ## Earlier definition discovery experiment
 

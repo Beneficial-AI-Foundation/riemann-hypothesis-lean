@@ -1,0 +1,61 @@
+{
+  "schema": "informal-sketch-loop/v2",
+  "target": "UpperTheory.LiteratureTheorems.every_character_of_literature_of_vWin",
+  "source": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean",
+  "source_sha256": "246b74eeb03dae250c45b46c155b3590cb53c2bac86f5e35f4b74338db487068",
+  "summarizer_prompt_sha256": "fcbc845b4b73236aadf6a80767279f19414c395a8f4f079bd8c8248961ef7d2d",
+  "overall_prompt_sha256": "1a5eae83230aa9f5622bcc1e4677dcb906b3d0371f6aefe398b1ef99b72f552e",
+  "max_rounds": 10,
+  "max_depth": 4,
+  "rounds": [
+    {
+      "number": 1,
+      "depth": 0,
+      "parent_gap": null,
+      "mode": "source_aware_sketch",
+      "goal": "UpperTheory.LiteratureTheorems.every_character_of_literature_of_vWin",
+      "status": "needs_revision",
+      "sketch": "harness/runs/UpperTheory_LiteratureTheorems_every_character_of_literature_of_vWin_20261130T091010Z/round_01/UpperTheory_LiteratureTheorems_every_character_of_literature_of_vWin_20261130T091010Z_round_01.tex",
+      "gap_numbers": [
+        1
+      ],
+      "word_count": 410,
+      "pdf_compiled": true,
+      "review": "harness/reviews/UpperTheory_LiteratureTheorems_every_character_of_literature_of_vWin_20261130T091010Z_round_01_20261130T091133Z_qNNCRb",
+      "overall_decisions": [
+        {
+          "action": "revise_sketch",
+          "gap_number": 0,
+          "reason": "Even assuming Gap 1, the main line cannot obtain TopG because it supplies no Green regularity input to the Green bridge.",
+          "revision_guidance": "Check the root theorem signature and the Green bridge call. State and pass through any Green regularity hypothesis already present in the target. If the target does not assume it, identify the exact regularity statement and justify it from the target's actual hypotheses before applying the shape theorem. Preserve the reviewed level-change argument and submit the regenerated sketch for independent review.",
+          "record": "harness/runs/UpperTheory_LiteratureTheorems_every_character_of_literature_of_vWin_20261130T091010Z/round_01/review_01/overall_01/answer.json"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "depth": 0,
+      "parent_gap": null,
+      "mode": "source_aware_sketch",
+      "goal": "UpperTheory.LiteratureTheorems.every_character_of_literature_of_vWin",
+      "status": "invalid_sketch",
+      "issue": "gaps must be numbered consecutively from 2; found []"
+    },
+    {
+      "number": 3,
+      "depth": 0,
+      "parent_gap": null,
+      "mode": "source_aware_sketch",
+      "goal": "UpperTheory.LiteratureTheorems.every_character_of_literature_of_vWin",
+      "status": "passed",
+      "sketch": "harness/runs/UpperTheory_LiteratureTheorems_every_character_of_literature_of_vWin_20261130T091010Z/round_03/UpperTheory_LiteratureTheorems_every_character_of_literature_of_vWin_20261130T091010Z_round_03.tex",
+      "gap_numbers": [
+        2
+      ],
+      "word_count": 377,
+      "pdf_compiled": true,
+      "review": "harness/reviews/UpperTheory_LiteratureTheorems_every_character_of_literature_of_vWin_20261130T091010Z_round_03_20261130T091434Z_kr47ei"
+    }
+  ],
+  "status": "passed"
+}

@@ -1,0 +1,9 @@
+Run time (UTC): 20261130T090400Z
+Target: allChi
+Gap count: 1
+Exit status: 0
+Workspace: /tmp/informal-review.yavvnLYA
+Sketch SHA-256: 4e0c1c6c15883019f7a97b084eb42954c9824287723b63e3686a9f11a2a9b78a
+Input SHA-256: 023bcb5fe64833ede876872f4594fb4fe7cb5d096a003bddc3c0de542144b427
+Audit: no tool items observed in JSONL
+Interpretation: behavioral check only; filesystem read access is not blocked.

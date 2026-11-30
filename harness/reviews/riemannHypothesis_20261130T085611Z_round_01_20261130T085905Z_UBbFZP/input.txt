@@ -1,0 +1,105 @@
+You are independently checking whether an informal proof sketch can be
+reconstructed. Use only the target and frozen sketch below. Do not call tools,
+search for the original theorem, or use external files. Do not assume the target
+theorem or an equivalent ready-made result.
+
+First assume the exact statements of gaps 1, 2 as temporary premises.
+Using those premises and the sketch's allowed facts, reconstruct the main
+argument to the current goal. Check every intermediate step, quantifier, and
+hypothesis. Report whether this conditional argument closes; identify any
+missing link even if all gaps were assumed true. Do not use the target theorem
+or another unlisted fact as a premise.
+
+Second, try to prove gaps 1, 2 in order. For each gap, give a short,
+checkable informal proof using only the sketch's allowed facts and previously
+proved gaps, plus any independently proved child facts supplied below. If a gap
+fails, state the missing condition or possible counterexample. Mark each gap
+"proved informally", "conditional or doubtful", or "not proved".
+
+Finally, report whether the complete argument closes after discharging every
+gap. A conditional argument can close even when an individual gap remains
+unproved; in that case the complete argument does not close. Do not merely
+assert that any step is obvious.
+
+Target: riemannHypothesis (as stated in the frozen sketch).
+
+Frozen sketch (LaTeX source; mathematical content is the review input):
+
+```tex
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{The Riemann Hypothesis from Dirichlet Nonvanishing}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Main line}
+
+The goal \texttt{riemannHypothesis} is to show that every \(s\in\mathbb C\)
+with \(\zeta(s)=0\), \(s\ne 1\), and \(s\ne -2(n+1)\) for all
+\(n\in\mathbb Z_{\ge 0}\) has \(\operatorname{Re}s=\tfrac12\).
+
+Apply the imported Dirichlet nonvanishing statement to the character
+modulo \(1\). Its \(L\)-function is \(\zeta\), so a zero as above cannot
+have \(\operatorname{Re}s>\tfrac12\).
+
+If \(\operatorname{Re}s<\tfrac12\), put \(t=1-s\). Gap 1 permits both
+right-half-plane nonvanishing and the functional equation at \(t\).
+The equation expresses \(\zeta(s)\) as a product. Its zeta factor
+\(\zeta(t)\) is nonzero by the modulus-\(1\) case. Its gamma and power
+factors are nonzero because \(\operatorname{Re}t>0\) and \(2\pi>0\),
+respectively. Gap 2 excludes a zero of the cosine factor. The product
+is therefore nonzero, contradicting \(\zeta(s)=0\). This leaves
+\(\operatorname{Re}s=\tfrac12\).
+
+\section*{Gaps to prove independently}
+
+\paragraph{Gap 1.}
+Let \(s\in\mathbb C\) satisfy \(\zeta(s)=0\) and
+\(\operatorname{Re}s<\tfrac12\), and set \(t=1-s\).
+Show that \(\operatorname{Re}t>\tfrac12\), \(t\ne1\), and
+\(t\ne -n\) for every \(n\in\mathbb Z_{\ge0}\).
+These are the conditions for applying nonvanishing and the functional
+equation at \(t\).
+
+\paragraph{Gap 2.}
+Let \(s\in\mathbb C\) satisfy \(\zeta(s)=0\),
+\(\operatorname{Re}s<\tfrac12\), and \(s\ne-2(n+1)\) for every
+\(n\in\mathbb Z_{\ge0}\).
+Show that \(\cos(\pi(1-s)/2)\ne0\), the remaining factor in the product.
+A cosine zero would give \(s=-2k\) for some \(k\in\mathbb Z\).
+Use the real-part bound, the value at zero, and the excluded negative
+even integers to rule out the three signs of \(k\).
+
+\section*{Allowed facts}
+
+The sketch takes the following imported statements as inputs, since
+no separate prerequisite list was supplied.
+\begin{itemize}
+\item The imported \texttt{allChi} states that for every positive
+modulus \(N\), complex Dirichlet character \(\chi\) modulo \(N\), and
+\(w\in\mathbb C\) with \(\operatorname{Re}w>\tfrac12\),
+\(L(\chi,w)\ne0\) if \(\chi\) is nonprincipal or \(w\ne1\).
+For the unique character modulo \(1\), \(L(\chi,w)=\zeta(w)\).
+\item \(\zeta(0)=-\tfrac12\). If \(w\in\mathbb C\) satisfies \(w\ne1\)
+and \(w\ne-n\) for every \(n\in\mathbb Z_{\ge0}\), then
+\[
+\zeta(1-w)=2(2\pi)^{-w}\Gamma(w)\cos(\pi w/2)\zeta(w).
+\]
+\item \(\Gamma(w)\ne0\) for \(\operatorname{Re}w>0\).
+A positive real base raised to any complex power is nonzero.
+The complex zeros of cosine are exactly \((2k+1)\pi/2\) for
+\(k\in\mathbb Z\).
+\end{itemize}
+
+\end{document}
+```
+
+Return only a JSON object. Put the argument under the temporary gap premises
+in conditional_argument and its result in conditional_argument_closes. Then
+give one gap_reviews entry per numbered gap, in order, with the actual informal
+proof or failed attempt in each proof field. Put the final reconstructed
+argument in full_argument and concrete problems in issues. Set
+full_argument_closes to true only if the conditional argument closes and every
+gap has been proved.

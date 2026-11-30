@@ -39,7 +39,7 @@ class RhSketchTreeTest(unittest.TestCase):
                                                                      "max_depth": 4, "force": False,
                                                                      "model": None,
                                                                      "overall_model": None})())
-        self.assertEqual(status, "passed")
+        self.assertEqual(status, "local_informal_passed")
         self.assertEqual(path, "harness/runs/prior/run.json")
         self.assertIn("开始：生成定理草图", output.getvalue())
         self.assertIn("结束：passed", output.getvalue())
@@ -81,7 +81,7 @@ class RhSketchTreeTest(unittest.TestCase):
                   patch.object(tree, "declaration_index", return_value={}),
                   patch.object(tree, "find_root", return_value=top),
                   patch.object(tree, "project_dependencies", side_effect=dependencies),
-                  patch.object(tree, "run_local", return_value=("passed", "local/run.json"))):
+                  patch.object(tree, "run_local", return_value=("local_informal_passed", "local/run.json"))):
                 tree.main([])
             record = json.loads(next((root / "harness/rh_trees").glob("*/tree.json"))
                                 .read_text(encoding="utf-8"))
@@ -89,7 +89,7 @@ class RhSketchTreeTest(unittest.TestCase):
             self.assertEqual(record["frontier"], [])
             self.assertEqual([node["name"] for node in record["nodes"]],
                              ["riemannHypothesis", "rhOfAll"])
-            self.assertTrue(all(node["local_status"] == "passed" for node in record["nodes"]))
+            self.assertTrue(all(node["local_status"] == "local_informal_passed" for node in record["nodes"]))
             self.assertEqual(record["word_limit_per_node"], 500)
 
     def test_max_nodes_stops_tree_and_preserves_frontier(self):
@@ -103,7 +103,7 @@ class RhSketchTreeTest(unittest.TestCase):
                   patch.object(tree, "declaration_index", return_value={}),
                   patch.object(tree, "find_root", return_value=top),
                   patch.object(tree, "project_dependencies", return_value=([upstream], [])),
-                  patch.object(tree, "run_local", return_value=("passed", "local/run.json")) as run):
+                  patch.object(tree, "run_local", return_value=("local_informal_passed", "local/run.json")) as run):
                 tree.main(["--max-nodes", "1", "--max-rounds", "10"])
 
             record = json.loads(next((root / "harness/rh_trees").glob("*/tree.json"))
@@ -113,6 +113,50 @@ class RhSketchTreeTest(unittest.TestCase):
             self.assertEqual([node["name"] for node in record["nodes"]], ["riemannHypothesis"])
             self.assertEqual(record["frontier"], [{"name": "rhOfAll", "source": "src/Upstream.lean"}])
             self.assertEqual(run.call_count, 1)
+
+    def test_allowed_theorem_adds_dependency_and_keeps_root_conditional(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "harness/runs/local").mkdir(parents=True)
+            (root / "src").mkdir()
+            (root / "src/Upstream.lean").write_text(
+                "theorem upstream : True := trivial\n", encoding="utf-8")
+            local = root / "harness/runs/local/run.json"
+            local.write_text(json.dumps({"rounds": [{"parent_gap": None,
+                "status": "local_informal_passed", "allowed_facts": [{
+                    "kind": "theorem", "lean_name": "upstream", "claim": "True",
+                    "audit_status": "pending"}]}]}), encoding="utf-8")
+            top = {"name": "riemannHypothesis", "source": "src/Main.lean", "line": 1}
+            upstream = {"name": "upstream", "source": "src/Upstream.lean", "line": 1}
+            with (patch.object(tree, "ROOT", root),
+                  patch.object(tree, "declaration_index", return_value={"upstream": [upstream]}),
+                  patch.object(tree, "find_root", return_value=top),
+                  patch.object(tree, "project_dependencies", return_value=([], [])),
+                  patch.object(tree, "run_local", return_value=(
+                      "local_informal_passed", "harness/runs/local/run.json"))):
+                tree.main(["--max-nodes", "1"])
+            record = json.loads(next((root / "harness/rh_trees").glob("*/tree.json"))
+                                .read_text(encoding="utf-8"))
+            self.assertEqual(record["frontier"][0]["name"], "upstream")
+            self.assertEqual(record["pending_dependencies"], ["upstream"])
+            self.assertEqual(record["overall_status"], "conditional_on_dependencies")
+            self.assertEqual(record["nodes"][0]["allowed_facts"][0]["claim_match_status"],
+                             "pending")
+
+    def test_dependency_failure_and_cycle_propagate(self):
+        nodes = [
+            {"name": "root", "local_status": "local_informal_passed",
+             "dependencies": [{"name": "child"}]},
+            {"name": "child", "local_status": "round_limit_reached", "dependencies": []},
+        ]
+        states, cycles = tree.dependency_state(nodes)
+        self.assertEqual(states["root"], "blocked_by_dependency")
+        self.assertEqual(cycles, [])
+        nodes[1]["local_status"] = "local_informal_passed"
+        nodes[1]["dependencies"] = [{"name": "root"}]
+        states, cycles = tree.dependency_state(nodes)
+        self.assertEqual(states["root"], "cycle")
+        self.assertEqual(cycles, [["root", "child", "root"]])
 
 
 if __name__ == "__main__":

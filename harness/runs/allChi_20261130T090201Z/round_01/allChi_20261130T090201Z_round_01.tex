@@ -1,0 +1,47 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\title{Half-Plane Nonvanishing for Dirichlet Characters}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Main line}
+
+The goal \texttt{allChi} is to show that for every positive modulus \(N\), every complex Dirichlet character \(\chi\) modulo \(N\), and every \(s\in\mathbb C\),
+\[
+\Re s>\tfrac12,\qquad \chi\ne\mathbf 1\ \text{or}\ s\ne1
+\quad\Longrightarrow\quad L(s,\chi)\ne0.
+\]
+
+The polarized Galois local--global compatibility statement supplies both compatibility fields of the literature package. Local Langlands existence supplies its third field. The same compatibility statement yields the automorphic window bound \(V_{\rm Win}\).
+
+For each primitive character \(\psi\), the theta construction combines agreement of theta integrals, local matching, and the covolume bound. It takes a common cutoff for the evaluation grid and the row construction, then uses the linked bundles to obtain the definite interpolation hypotheses. The Green condition converts these hypotheses into a family connection theorem. The host supply from \(V_{\rm Win}\) specializes that theorem to the cyclic level of \(\psi\) at window ratio \(3/2\).
+
+Consequently, for fixed \(C\in\mathbb R\) and every sufficiently small \(\epsilon>0\), the comparison estimate gives
+\[
+G_\psi(x)\le x^{1/2+C\epsilon}
+\quad\text{on intervals }[Y,Y^{3/2}]
+\text{ with arbitrarily large }Y.
+\]
+Here \(G_\psi\) is the smoothed Chebyshev combination at that cyclic level. Given \(\Re s>1/2\), choose \(1/2<\theta<\min(1,\Re s)\), then choose \(\epsilon\) small enough that \(1/2+C\epsilon\le\theta\). The window criterion gives \(L(s,\psi)\ne0\). Apply this to the primitive character inducing \(\chi\). Gap~1 transfers the resulting nonvanishing to \(\chi\).
+
+\section*{Gaps to prove independently}
+
+\paragraph{Gap 1.}
+Let \(N\ge1\), let \(\chi\) be a complex Dirichlet character modulo \(N\), and let \(\psi\) be its primitive inducing character. Suppose \(s\in\mathbb C\), \(\Re s>1/2\), \(\chi\ne\mathbf 1\) or \(s\ne1\), and \(L(s,\psi)\ne0\). Prove \(L(s,\chi)\ne0\). Check that the induction formula applies, then use \(\lvert\psi(p)p^{-s}\rvert\le p^{-\Re s}<1\) for each prime \(p\mid N\).
+
+\section*{Allowed facts}
+
+\begin{itemize}
+\item The polarized Galois compatibility statement and local Langlands existence hold. Compatibility implies \(V_{\rm Win}\).
+\item The literature package supplies the theta and covolume inputs, linked local bounds, and the Green condition. The definite interpolation construction, Green shape theorem, and host supply yield connected cyclic families with the required explicit-formula error bounds for every sufficiently small \(\epsilon>0\), with fixed exponents \(e_D,e_L\). The comparison estimate on their windows gives the displayed bound with \(C=e_D+e_L+7\).
+\item For \(0<\theta<1\), the cyclic-level window criterion turns \(G_\psi(x)\le x^\theta\) on arbitrarily large windows of ratio \(3/2\) into nonvanishing of \(L(s,\psi)\) for \(\Re s>\theta\).
+\item Induction preserves principal characters, and character values have modulus at most one. For \(\chi\) induced from \(\psi\), if \(\psi\ne\mathbf 1\) or \(s\ne1\), then
+\[
+L(s,\chi)=L(s,\psi)\prod_{p\mid N}(1-\psi(p)p^{-s}),
+\]
+where the product runs over primes.
+\end{itemize}
+
+\end{document}

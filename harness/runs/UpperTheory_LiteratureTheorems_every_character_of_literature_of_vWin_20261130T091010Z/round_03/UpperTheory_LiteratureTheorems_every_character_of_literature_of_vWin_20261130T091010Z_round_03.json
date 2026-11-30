@@ -1,0 +1,16 @@
+{
+  "schema": "informal-proof-sketch/v2",
+  "target": "UpperTheory.LiteratureTheorems.every_character_of_literature_of_vWin",
+  "source_file": "src/Development/AutomorphicArithmetic/ThetaCorrespondence/ThetaPairLifts/ThirdPlaceSeries/EveryCharacterOfLiteratureOfVWin.lean",
+  "source_sha256": "246b74eeb03dae250c45b46c155b3590cb53c2bac86f5e35f4b74338db487068",
+  "format": "latex",
+  "sketch_sha256": "4278e0f2a3baec9d95b0ac820cd996e4039e326ea2c9e3083f43a8edc0a151af",
+  "gap_count": 1,
+  "gap_numbers": [
+    2
+  ],
+  "word_count": 377,
+  "pdf_compiled": true,
+  "review_status": "passed_informal_reconstructibility_review",
+  "review_record": "harness/reviews/UpperTheory_LiteratureTheorems_every_character_of_literature_of_vWin_20261130T091010Z_round_03_20261130T091434Z_kr47ei"
+}

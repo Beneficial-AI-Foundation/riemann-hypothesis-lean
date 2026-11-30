@@ -1,0 +1,28 @@
+{
+  "schema": "informal-sketch-loop/v2",
+  "target": "allChi",
+  "source": "src/Supplements/Kernels/MainTheorems.lean",
+  "source_sha256": "1e734200b9b6a6d2a968743bd0c433d614bd6606cf538ac6d4f0ff70044dde53",
+  "summarizer_prompt_sha256": "fcbc845b4b73236aadf6a80767279f19414c395a8f4f079bd8c8248961ef7d2d",
+  "overall_prompt_sha256": "1a5eae83230aa9f5622bcc1e4677dcb906b3d0371f6aefe398b1ef99b72f552e",
+  "max_rounds": 10,
+  "max_depth": 4,
+  "rounds": [
+    {
+      "number": 1,
+      "depth": 0,
+      "parent_gap": null,
+      "mode": "source_aware_sketch",
+      "goal": "allChi",
+      "status": "passed",
+      "sketch": "harness/runs/allChi_20261130T090201Z/round_01/allChi_20261130T090201Z_round_01.tex",
+      "gap_numbers": [
+        1
+      ],
+      "word_count": 361,
+      "pdf_compiled": true,
+      "review": "harness/reviews/allChi_20261130T090201Z_round_01_20261130T090400Z_9rQ7LS"
+    }
+  ],
+  "status": "passed"
+}
