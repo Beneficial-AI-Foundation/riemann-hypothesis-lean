@@ -47,7 +47,7 @@ sketch whose metadata says `draft_not_reviewed`, or pass a specific `.tex` path.
 
 The previous `normPrimes_short_interval_lower` summary and its generator were
 removed from the working tree after the target changed. They remain available
-in Git history. The next target under dependency inspection is
+in Git history. An earlier target under dependency inspection was
 `GlobalTheory.SquareAgree.mem_kerPD`. Its [loop run](harness/runs/GlobalTheory_SquareAgree_mem_kerPD_20261127T105607Z/run.json)
 generated a two-gap sketch that passed [informal review](harness/reviews/GlobalTheory_SquareAgree_mem_kerPD_20261127T105607Z_round_02_20261127T105729Z/assessment.md).
 For another theorem, run
@@ -55,10 +55,20 @@ For another theorem, run
 to generate a sketch, review its gaps in a fresh
 account-authenticated thread, and revise from specific review failures until
 it passes or the round limit is reached.
+For each selected gap, the loop first tries a complete proof in a `bwrap`
+filesystem view that hides the repository and the selected Lean source. Only
+if that independent review fails does it
+show the Lean source to generate a child sketch with new gaps. The blind proof
+attempt counts toward `--max-rounds`.
 The input, sketch, verdict, and logs from each round are saved under
 `harness/runs/`. Pass `--source` and `--target` for another theorem; use
 `--dry-run` to inspect the selected inputs without starting agents. Each
-invocation works on one theorem; it does not automatically select a new theorem.
+explicit-target invocation works on one theorem. With neither `--source` nor
+`--target`, the command now starts at `riemannHypothesis` in `src/Main.lean`
+and follows project theorem references. The 500-word limit applies separately
+to each theorem node. Set `--max-nodes` to bound the run and inspect the
+remaining frontier in `harness/rh_trees/<timestamp>/tree.json`. This source
+scan is exploratory and is not an exhaustive Lean dependency audit.
 A passed target is skipped on later invocations unless `--force` is given.
 
 ## Earlier definition discovery experiment

@@ -19,7 +19,76 @@ def sketch(numbers: list[int]) -> str:
             "\\section*{Allowed facts} Basic logic.\n\\end{document}\n")
 
 
+def proof() -> str:
+    return ("\\documentclass{article}\n\\begin{document}\n"
+            "\\section*{Main line} A complete proof of the stated gap.\n"
+            "\\section*{Allowed facts} Basic logic.\n\\end{document}\n")
+
+
 class SketchLoopTest(unittest.TestCase):
+    def test_blind_proof_rejects_new_gaps(self):
+        with patch.object(loop, "word_count", return_value=20):
+            with self.assertRaisesRegex(ValueError, "must contain no numbered gaps"):
+                loop.validate_sketch(sketch([1]), Path("unused.tex"), allow_no_gaps=True)
+
+    def test_blind_child_proof_passes_without_reading_lean_or_making_new_gaps(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "harness/runs").mkdir(parents=True)
+            source = root / "Target.lean"
+            source.write_text("SECRET_LEAN_PROOF\n", encoding="utf-8")
+            prompt = root / "prompt.md"
+            prompt.write_text("Write a sketch.\n", encoding="utf-8")
+            overall_prompt = root / "overall.md"
+            overall_prompt.write_text("Decide.\n", encoding="utf-8")
+            generated = []
+
+            def generate(text, _directory, _model, blind=False, source=None):
+                generated.append((blind, text))
+                if blind:
+                    self.assertNotIn("SECRET_LEAN_PROOF", text)
+                    self.assertNotIn(str(source), text)
+                    return proof()
+                return sketch([1])
+
+            def review(_path, _directory, numbers, _goal_file=None, facts_file=None):
+                passed = numbers == [] or facts_file is not None
+                return {"gap_reviews": [{"number": n,
+                         "status": "proved informally" if passed else "not proved",
+                         "proof": "A proof."} for n in numbers],
+                        "conditional_argument_closes": True,
+                        "conditional_argument": "The route closes.",
+                        "full_argument_closes": passed,
+                        "full_argument": "A complete proof." if passed else "Incomplete.",
+                        "issues": [] if passed else ["Gap 1 unproved"],
+                        "review_dir": "harness/reviews/fake"}
+
+            def decide(_text, directory, _failed, expandable, _model):
+                directory.mkdir()
+                (directory / "answer.json").write_text("{}", encoding="utf-8")
+                self.assertEqual(expandable, [1])
+                return {"action": "expand_gap", "gap_number": 1,
+                        "reason": "Try the exact gap.", "revision_guidance": ""}
+
+            argv = ["run_sketch_loop.py", "--source", str(source), "--target", "Target.target",
+                    "--max-rounds", "2"]
+            with (patch.object(loop, "ROOT", root), patch.object(loop, "SUMMARIZER", prompt),
+                  patch.object(loop, "OVERALL_PROMPT", overall_prompt),
+                  patch.object(loop, "codex_generate", side_effect=generate),
+                  patch.object(loop, "review_sketch", side_effect=review),
+                  patch.object(loop, "overall_decide", side_effect=decide),
+                  patch.object(loop, "compile_sketch"),
+                  patch.object(loop, "word_count", return_value=20),
+                  patch.object(sys, "argv", argv)):
+                loop.main()
+
+            record = json.loads(next((root / "harness/runs").glob("*/run.json"))
+                                .read_text(encoding="utf-8"))
+            self.assertEqual(record["status"], "passed")
+            self.assertEqual([r["mode"] for r in record["rounds"]],
+                             ["source_aware_sketch", "blind_no_gap_proof"])
+            self.assertEqual([blind for blind, _ in generated], [False, True])
+
     def test_overall_rejects_expansion_of_an_ineligible_gap(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -50,14 +119,20 @@ class SketchLoopTest(unittest.TestCase):
             calls = []
             parent_facts = []
 
-            def generate(text, _round_dir, _model):
+            def generate(text, _round_dir, _model, blind=False, source=None):
+                if blind:
+                    self.assertNotIn("The complete target source follows", text)
+                    return proof()
                 return sketch([3, 4] if "child sketch for Gap 1" in text else [1, 2])
 
             def review(_path, _directory, numbers, goal_file=None, facts_file=None):
                 calls.append((numbers, goal_file is not None, facts_file is not None))
                 if facts_file is not None:
                     parent_facts.append(facts_file.read_text(encoding="utf-8"))
-                if numbers == [1, 2] and facts_file is None:
+                if numbers == []:
+                    statuses = []
+                    closes = False
+                elif numbers == [1, 2] and facts_file is None:
                     statuses = ["not proved", "proved informally"]
                     closes = False
                 else:
@@ -72,7 +147,7 @@ class SketchLoopTest(unittest.TestCase):
                     "issues": [], "review_dir": "harness/reviews/fake"}
 
             argv = ["run_sketch_loop.py", "--source", str(source), "--target", "Target.target",
-                    "--max-rounds", "3"]
+                    "--max-rounds", "4"]
             def decide(_prompt, directory, failed, expandable, _model):
                 directory.mkdir()
                 (directory / "answer.json").write_text("{}", encoding="utf-8")
@@ -92,6 +167,7 @@ class SketchLoopTest(unittest.TestCase):
                 loop.main()
 
             self.assertEqual(calls, [([1, 2], False, False),
+                                     ([], True, False),
                                      ([3, 4], True, False),
                                      ([1, 2], False, True)])
             self.assertIn("Gap 3 proof:\nA proof.", parent_facts[0])
@@ -101,8 +177,9 @@ class SketchLoopTest(unittest.TestCase):
             self.assertEqual(len(runs), 1)
             record = json.loads(runs[0].read_text(encoding="utf-8"))
             self.assertEqual(record["status"], "passed")
-            self.assertEqual(record["rounds"][1]["parent_gap"], 1)
-            self.assertEqual(record["rounds"][1]["gap_numbers"], [3, 4])
+            self.assertEqual(record["rounds"][1]["mode"], "blind_no_gap_proof")
+            self.assertEqual(record["rounds"][2]["parent_gap"], 1)
+            self.assertEqual(record["rounds"][2]["gap_numbers"], [3, 4])
             self.assertEqual(record["rounds"][0]["overall_decisions"][0]["action"], "expand_gap")
 
     def test_overall_can_revise_a_gap_in_the_parent_sketch(self):
@@ -117,7 +194,7 @@ class SketchLoopTest(unittest.TestCase):
             overall_prompt.write_text("Decide the next step.\n", encoding="utf-8")
             generator_prompts = []
 
-            def generate(text, _directory, _model):
+            def generate(text, _directory, _model, blind=False, source=None):
                 generator_prompts.append(text)
                 return sketch([len(generator_prompts)])
 
@@ -174,15 +251,16 @@ class SketchLoopTest(unittest.TestCase):
             generated = []
             decisions = []
 
-            def generate(text, _directory, _model):
+            def generate(text, _directory, _model, blind=False, source=None):
                 generated.append(text)
-                return sketch([len(generated)])
+                return proof() if blind else sketch([1 if len(generated) == 1 else
+                                                     2 if len(generated) == 3 else 3])
 
             def review(_path, _directory, numbers, _goal_file=None, _facts_file=None):
                 passed = numbers == [3]
-                return {"gap_reviews": [{"number": numbers[0],
+                return {"gap_reviews": [{"number": n,
                         "status": "proved informally" if passed else "not proved",
-                        "proof": "A proof attempt."}],
+                        "proof": "A proof attempt."} for n in numbers],
                         "conditional_argument_closes": True,
                         "conditional_argument": "Assuming the gap, the main line closes.",
                         "full_argument_closes": passed, "full_argument": "A proof.",
@@ -201,7 +279,7 @@ class SketchLoopTest(unittest.TestCase):
                         "revision_guidance": "Repair the parent route."}
 
             argv = ["run_sketch_loop.py", "--source", str(source), "--target", "Target.target",
-                    "--max-rounds", "3"]
+                    "--max-rounds", "4"]
             with (patch.object(loop, "ROOT", root), patch.object(loop, "SUMMARIZER", prompt),
                   patch.object(loop, "OVERALL_PROMPT", overall_prompt),
                   patch.object(loop, "codex_generate", side_effect=generate),
@@ -214,12 +292,12 @@ class SketchLoopTest(unittest.TestCase):
 
             self.assertEqual([number for number, _ in decisions], [[1], [2], [1]])
             self.assertEqual(decisions[-1][1], True)
-            self.assertIn("Repair the parent route", generated[2])
+            self.assertIn("Repair the parent route", generated[3])
             record = json.loads(next((root / "harness/runs").glob("*/run.json"))
                                 .read_text(encoding="utf-8"))
             self.assertEqual(record["status"], "passed")
             self.assertEqual([round_["parent_gap"] for round_ in record["rounds"]],
-                             [None, 1, None])
+                             [None, 1, 1, None])
 
 
 if __name__ == "__main__":

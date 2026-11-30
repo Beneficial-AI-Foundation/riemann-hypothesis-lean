@@ -38,6 +38,7 @@ target="$(jq -er '.target' "$metadata")"
 gap_count="$(jq -er '.gap_count' "$metadata")"
 gap_numbers="$(jq -r 'if .gap_numbers then .gap_numbers | map(tostring) | join(", ") else [range(1; .gap_count + 1)] | map(tostring) | join(", ") end' "$metadata")"
 actual_gap_count="$(rg -c '(^\\paragraph\{Gap [0-9]+\.\}|^\\item\[\\textbf\{Gap [0-9]+\.\}\])' "$sketch" || true)"
+actual_gap_count="${actual_gap_count:-0}"
 if [[ "$actual_gap_count" != "$gap_count" ]]; then
   printf 'Metadata says %s gaps, but sketch contains %s.\n' "$gap_count" "$actual_gap_count" >&2
   exit 1
@@ -58,6 +59,15 @@ if [[ "$actual_hash" != "$expected_hash" ]]; then
 fi
 
 {
+  if [[ "$gap_count" == 0 ]]; then
+    cat <<'EOF'
+You are independently checking a complete informal proof with no gaps. Use
+only the exact goal, the frozen proof, and its allowed facts. Do not call tools,
+read files, search for the original theorem, or assume the goal as a premise.
+Check each step, hypothesis, and quantifier. Report whether the complete
+argument proves the goal, and identify any missing step.
+EOF
+  else
   cat <<EOF
 You are independently checking whether an informal proof sketch can be
 reconstructed. Use only the target and frozen sketch below. Do not call tools,
@@ -88,6 +98,10 @@ Frozen sketch (LaTeX source; mathematical content is the review input):
 
 \`\`\`tex
 EOF
+  fi
+  if [[ "$gap_count" == 0 ]]; then
+    printf '\nTarget: %s\n\nFrozen proof (LaTeX source):\n\n```tex\n' "$target"
+  fi
   cat "$sketch"
   printf '```\n'
   if [[ -n "$goal_file" ]]; then
@@ -99,6 +113,16 @@ EOF
     cat "$proved_facts"
   fi
   if [[ "$structured" == 1 ]]; then
+    if [[ "$gap_count" == 0 ]]; then
+      cat <<'EOF'
+
+Return only a JSON object. Set conditional_argument to the proof audit and
+conditional_argument_closes to whether the proof reaches the goal without
+additional assumptions. Set gap_reviews to an empty array. Put the final
+reconstructed proof in full_argument and concrete problems in issues.
+Set full_argument_closes to true only when the proof is complete.
+EOF
+    else
     cat <<'EOF'
 
 Return only a JSON object. Put the argument under the temporary gap premises
@@ -109,6 +133,7 @@ argument in full_argument and concrete problems in issues. Set
 full_argument_closes to true only if the conditional argument closes and every
 gap has been proved.
 EOF
+    fi
   fi
 } > "$result_dir/input.txt"
 

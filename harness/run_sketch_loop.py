@@ -9,6 +9,9 @@ import json
 import re
 import shutil
 import subprocess
+import sys
+import tempfile
+from contextlib import nullcontext
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -52,16 +55,21 @@ def gap_numbers(sketch: str) -> list[int]:
     return [number for _, number in sorted(matches)]
 
 
-def validate_sketch(sketch: str, path: Path, first_gap: int = 1) -> tuple[list[int], int]:
+def validate_sketch(sketch: str, path: Path, first_gap: int = 1,
+                    allow_no_gaps: bool = False) -> tuple[list[int], int]:
     if "```" in sketch or not sketch.lstrip().startswith("\\documentclass"):
         raise ValueError("expected bare, complete LaTeX source")
     if "\\end{document}" not in sketch:
         raise ValueError("missing end of LaTeX document")
-    for heading in ("Main line", "Gaps to prove independently", "Allowed facts"):
+    headings = ("Main line", "Allowed facts") if allow_no_gaps else (
+        "Main line", "Gaps to prove independently", "Allowed facts")
+    for heading in headings:
         if heading not in sketch:
             raise ValueError(f"missing section: {heading}")
     gaps = gap_numbers(sketch)
-    if not gaps or gaps != list(range(first_gap, first_gap + len(gaps))):
+    if allow_no_gaps and gaps:
+        raise ValueError(f"blind proof must contain no numbered gaps; found {gaps}")
+    if (not gaps and not allow_no_gaps) or gaps != list(range(first_gap, first_gap + len(gaps))):
         raise ValueError(f"gaps must be numbered consecutively from {first_gap}; found {gaps}")
     words = word_count(sketch, path)
     if words > 500:
@@ -94,21 +102,58 @@ def compile_sketch(path: Path) -> None:
         raise ValueError(f"LaTeX compilation failed; inspect {path.with_suffix('.log')}")
 
 
-def codex_generate(prompt: str, round_dir: Path, model: str | None) -> str:
-    answer = round_dir / "generator_answer.tex"
-    command = [
-        "codex", "exec", "--ephemeral", "--ignore-user-config", "--sandbox", "read-only",
-        "--cd", str(ROOT), "--json", "--output-last-message", str(answer),
-    ]
-    if model:
-        command += ["--model", model]
-    command.append("-")
-    result = subprocess.run(command, input=prompt, text=True, capture_output=True, cwd=ROOT)
+def codex_generate(prompt: str, round_dir: Path, model: str | None,
+                   blind: bool = False, source: Path | None = None) -> str:
+    if blind and (not shutil.which("bwrap") or source is None):
+        raise RuntimeError("blind gap generation requires bwrap and the Lean source path")
+    workspace = tempfile.TemporaryDirectory(prefix="blind-gap-") if blind else nullcontext(str(ROOT))
+    with workspace as workdir:
+        workdir = Path(workdir)
+        if blind:
+            auth = Path.home() / ".codex" / "auth.json"
+            if not auth.is_file():
+                raise RuntimeError("blind gap generation requires Codex account authentication")
+            isolated_home = workdir / ".codex"
+            isolated_home.mkdir()
+            shutil.copy2(auth, isolated_home / "auth.json")
+        output = workdir / "generator_answer.tex" if blind else round_dir / "generator_answer.tex"
+        command = [
+            "codex", "exec", "--ephemeral", "--ignore-user-config", "--sandbox", "read-only",
+        ]
+        if blind:
+            command.append("--skip-git-repo-check")
+        command += ["--cd", str(workdir), "--json", "--output-last-message", str(output)]
+        if model:
+            command += ["--model", model]
+        command.append("-")
+        if blind:
+            # The original repository is absent from this process's filesystem view.
+            wrapper = ["bwrap", "--die-with-parent", "--unshare-pid",
+                       "--ro-bind", "/", "/", "--dev-bind", "/dev", "/dev",
+                       "--proc", "/proc", "--tmpfs", str(ROOT),
+                       "--tmpfs", str(Path.home() / ".codex"),
+                       "--bind", str(workdir),
+                       str(workdir), "--setenv", "HOME", str(workdir),
+                       "--unsetenv", "CODEX_HOME"]
+            if not source.is_relative_to(ROOT):
+                wrapper += ["--ro-bind", "/dev/null", str(source)]
+            command = wrapper + ["--", *command]
+        result = subprocess.run(command, input=prompt, text=True, capture_output=True,
+                                cwd=workdir)
+        generated = output.read_text(encoding="utf-8") if output.is_file() else None
     (round_dir / "generator_events.jsonl").write_text(result.stdout, encoding="utf-8")
     (round_dir / "generator_stderr.txt").write_text(result.stderr, encoding="utf-8")
-    if result.returncode or not answer.is_file():
+    if result.returncode or generated is None:
         raise RuntimeError(f"generator failed with exit code {result.returncode}; see {round_dir}")
-    return answer.read_text(encoding="utf-8")
+    if blind:
+        events = [json.loads(line) for line in result.stdout.splitlines() if line.strip()]
+        if (not any(event.get("type") == "turn.completed" for event in events)
+                or any(event.get("type") in ("turn.failed", "error") for event in events)
+                or any(event.get("item", {}).get("type") not in ("agent_message", "reasoning")
+                       for event in events if event.get("type", "").startswith("item."))):
+            raise RuntimeError(f"blind generator used tools or did not finish cleanly; see {round_dir}")
+    (round_dir / "generator_answer.tex").write_text(generated, encoding="utf-8")
+    return generated
 
 
 def review_sketch(sketch_path: Path, round_dir: Path, numbers: list[int],
@@ -196,6 +241,17 @@ def overall_decide(prompt: str, decision_dir: Path, failed: list[int],
 
 
 def main() -> None:
+    # With no explicit theorem selection, trace the RH theorem tree. Explicit
+    # --source/--target calls retain the original single-theorem workflow.
+    if not any(arg == "--source" or arg.startswith("--source=") or
+               arg == "--target" or arg.startswith("--target=")
+               for arg in sys.argv[1:]):
+        if __package__:
+            from .run_rh_sketch_tree import main as tree_main
+        else:
+            from run_rh_sketch_tree import main as tree_main
+        tree_main(sys.argv[1:])
+        return
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
     parser.add_argument("--target", default=DEFAULT_TARGET)
@@ -256,8 +312,9 @@ def main() -> None:
         feedback = initial_feedback
         local_rounds = 0
         while (len(run["rounds"]) < args.max_rounds
-               and (parent_gap is None or local_rounds < 1)):
+               and (parent_gap is None or local_rounds < 2)):
             local_rounds += 1
+            blind = parent_gap is not None and local_rounds == 1
             number = len(run["rounds"]) + 1
             round_dir = run_dir / f"round_{number:02d}"
             round_dir.mkdir()
@@ -279,20 +336,35 @@ def main() -> None:
                     "do not assume any other parent gap.\n"
                     f"Parent sketch:\n```tex\n{parent_sketch}\n```\n"
                 )
-            if feedback:
+            if blind:
+                prompt = (
+                    "You are proving a mathematical gap independently. Do not call tools or read files. "
+                    "Use only the exact gap statement and the parent sketch's genuinely allowed facts. "
+                    "Other parent gaps are not established facts. Write a complete, compilable LaTeX document "
+                    "of at most 500 English words with sections Main line and Allowed facts. "
+                    "Give a complete informal proof of the exact goal, with no new gaps, sorry, or assumed "
+                    "intermediate claims. Do not include a Gaps to prove independently section. "
+                    "Output only LaTeX source.\n\n"
+                    f"Exact goal: {goal}\n\nParent sketch for notation and allowed facts:\n"
+                    f"```tex\n{parent_sketch}\n```\n"
+                )
+            if feedback and not blind:
                 prompt += "\nRevise this goal's prior sketch using these concrete failures:\n" + feedback
             (round_dir / "generator_input.txt").write_text(prompt, encoding="utf-8")
             record: dict = {"number": number, "depth": depth, "parent_gap": parent_gap,
+                            "mode": "blind_no_gap_proof" if blind else "source_aware_sketch",
                             "goal": goal, "status": "generating"}
             run["rounds"].append(record)
             save()
-            sketch = codex_generate(prompt, round_dir, args.model)
+            sketch = codex_generate(prompt, round_dir, args.model, blind=blind,
+                                    source=source if blind else None)
             if digest(source.read_bytes()) != source_hash:
                 raise RuntimeError("source changed during generation")
             sketch_path = round_dir / f"{slug}_{stamp}_round_{number:02d}.tex"
             sketch_path.write_text(sketch.rstrip() + "\n", encoding="utf-8")
             try:
-                numbers, words = validate_sketch(sketch, sketch_path, first_gap)
+                numbers, words = validate_sketch(sketch, sketch_path, first_gap,
+                                                 allow_no_gaps=blind)
                 compile_sketch(sketch_path)
             except ValueError as exc:
                 record.update(status="invalid_sketch", issue=str(exc))
@@ -354,6 +426,11 @@ def main() -> None:
                         + [f"Full argument for the current goal:\n{verdict['full_argument']}"]
                     )
                     return True, proof
+                if blind:
+                    feedback = ("Blind no-gap proof did not pass independent review. "
+                                "Now use the Lean source to write a child sketch with explicit gaps.\n"
+                                + json.dumps(verdict, indent=2, ensure_ascii=False))
+                    break
                 failed = [item["number"] for item in verdict["gap_reviews"]
                           if item["status"] != "proved informally" and item["number"] not in proved_facts]
                 if len(run["rounds"]) >= args.max_rounds:

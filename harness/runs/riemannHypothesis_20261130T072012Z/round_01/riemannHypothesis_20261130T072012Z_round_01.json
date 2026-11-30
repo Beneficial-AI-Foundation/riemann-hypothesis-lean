@@ -1,0 +1,16 @@
+{
+  "schema": "informal-proof-sketch/v2",
+  "target": "riemannHypothesis",
+  "source_file": "src/Main.lean",
+  "source_sha256": "017645ca448f2fd1f6fd5c4c2cb2c6e96e472725be13f6e180ca6e1574360939",
+  "format": "latex",
+  "sketch_sha256": "5066befa43993d447b3cccebb0a49d50f6b8f519fbff3291c3c8d0cd6b1bc504",
+  "gap_count": 1,
+  "gap_numbers": [
+    1
+  ],
+  "word_count": 235,
+  "pdf_compiled": true,
+  "review_status": "passed_informal_reconstructibility_review",
+  "review_record": "harness/reviews/riemannHypothesis_20261130T072012Z_round_01_20261130T072107Z_9wXHsO"
+}

@@ -1,0 +1,14 @@
+{
+  "conditional_argument_closes": true,
+  "conditional_argument": "Fix any s satisfying the target hypotheses. In allChi, take N = 1 and χ = χ₁. For every u with Re u > 1/2 and u ≠ 1, the second clause of the disjunction holds, so L(χ₁,u) = ζ(u) ≠ 0. If Re s > 1/2, applying this with u = s contradicts ζ(s) = 0 because the target gives s ≠ 1. If Re s < 1/2, put t = 1 − s. Then Re t > 1/2, so t is outside the nonpositive integers. Since ζ(0) = −1/2 and ζ(s) = 0, we have s ≠ 0 and hence t ≠ 1. The functional equation therefore gives 0 = 2(2π)^(−t) Γ(t) cos(πt/2) ζ(t). The constant 2 is nonzero, the power is nonzero because 2π > 0, Γ(t) is nonzero because Re t > 0, and ζ(t) is nonzero by the specialization at u = t. The temporary premise for Gap 1 applies because Re s < 1/2, s ≠ 0, and the target excludes s = −2(n+1) for every integer n ≥ 0. Thus the cosine is also nonzero. A product of nonzero complex numbers is nonzero, giving a contradiction. Both strict inequalities are excluded, so Re s = 1/2.",
+  "gap_reviews": [
+    {
+      "number": 1,
+      "status": "proved informally",
+      "proof": "Fix s satisfying the gap hypotheses. If cos(π(1−s)/2) = 0, the stated description of the complex zeros of cosine gives π(1−s)/2 = π(2k+1)/2 for some integer k. Cancelling π/2 yields s = −2k. If k < 0, then Re s = −2k ≥ 2, contradicting Re s < 1/2. If k = 0, then s = 0. If k > 0, then n = k−1 is a nonnegative integer and s = −2(n+1). The last two cases contradict the corresponding exclusions in the hypotheses, so the cosine is nonzero."
+    }
+  ],
+  "full_argument_closes": true,
+  "full_argument": "Specializing allChi to the principal character modulo 1 gives ζ(u) ≠ 0 whenever Re u > 1/2 and u ≠ 1. Now let s be any zero satisfying the target exclusions. This specialization rules out Re s > 1/2. If Re s < 1/2, then ζ(0) = −1/2 gives s ≠ 0, and t = 1−s has Re t > 1/2 and t ≠ 1. Thus t avoids the nonpositive integers and the functional equation applies. Its right-hand side is nonzero because 2 is nonzero, (2π)^(−t) is a power of a positive base, Γ(t) is nonzero in the right half-plane, the proved Gap 1 gives cos(πt/2) ≠ 0, and the modulus-1 specialization gives ζ(t) ≠ 0. This contradicts ζ(1−t) = ζ(s) = 0. Therefore Re s = 1/2 for every zero satisfying the target exclusions.",
+  "issues": []
+}

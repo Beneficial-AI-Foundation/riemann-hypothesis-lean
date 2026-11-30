@@ -1,13 +1,13 @@
 # Summary agent 当前怎么循环
 
-一次运行从一个指定的 Lean 定理开始。脚本读取它的原证明，生成一份不超过 500 个英文词的 LaTeX 证明草图。草图写出证明主线，并把需要补证的步骤列为 `Gap 1`、`Gap 2` 等。**这些 gap 只是草图中的数学命题，不需要在 Lean 源码中有对应的 theorem。**
+单节点运行从一个指定的 Lean 定理开始。脚本读取它的原证明，生成一份不超过 500 个英文词的 LaTeX 证明草图。草图写出证明主线，并把需要补证的步骤列为 `Gap 1`、`Gap 2` 等。**这些 gap 只是草图中的数学命题，不需要在 Lean 源码中有对应的 theorem。**
 
 接下来反复做这几步：
 
 1. 检查草图能否编译、是否超过词数限制，以及 gap 编号是否连续。检查失败就重新生成。
 2. 用一个新会话复核草图：**先暂时假设所有 gap 的完整陈述为真**，检查草图主线能否推出当前目标，单独记录这个条件性结论及缺失环节；再逐个尝试证明 gap；最后检查去掉临时假设后整份论证是否闭合。即使某个 gap 尚未证明，也能判断草图主线是否接得上；但不能判定完整论证通过。
 3. 如果复核没通过，**overall agent** 阅读草图和复核意见，决定下一步：若假设所有 gap 后主线仍不闭合，就修改当前草图；若主线闭合但有未证明的 gap，可为其中一个写子草图，或修改当前草图（包括有问题的 gap 陈述）。决定和理由会保存下来。
-4. 若选择子草图，直接以该 gap 的原陈述为目标；子草图也可以提出新 gap，无须创建 Lean theorem。子目标通过后，把它的证明交给父草图的新复核会话，确认它能填上原 gap，并能接成当前目标。若一次子草图尝试未通过，问题会交回父层的 overall agent，让它决定重试这个 gap 还是修改父草图。
+4. 若选择展开 gap，先只给生成器该 gap 的原陈述、父草图的记号和允许事实，在 `bwrap` 文件系统隔离中尝试写出**无新 gap** 的完整 informal 证明。隔离会遮住仓库、原有 Codex 会话目录及仓库外的指定 Lean 源文件；若隔离不可用则停止，不降级为普通运行。独立会话复核盲证明；若通过，就把证明交给父草图的新复核会话。若失败，才让生成器阅读 Lean 原证明，为同一 gap 写可带新 gap 的子草图并独立复核；子目标通过后再交给父层复核。若子草图仍未通过，问题交回父层 overall agent。
 
 例如，第一次复核原草图时，Gap 1 未通过，Gap 2 通过。overall agent 若判断 Gap 1 陈述合理，就为它生成子草图；子草图可以提出 Gap 3、Gap 4。若它判断 Gap 1 缺少假设，就修改原草图并重新复核，而不悄悄把子目标改弱。gap 编号在一次运行中全局连续。
 
@@ -21,6 +21,18 @@
 python3 harness/run_sketch_loop.py --source src/path/to/Target.lean --target Namespace.theoremName
 ```
 
-默认目标是 `GlobalTheory.SquareAgree.mem_kerPD`；它已有通过记录，重跑需加 `--force`。`--max-rounds` 限制整棵树生成的草图总数，默认 3；`--max-depth` 限制子 gap 深度，默认 4。`--overall-model` 可单独指定 overall agent 的模型。未在限额内完成时记为 `round_limit_reached`。
+显式指定 `--source` 和 `--target` 时运行单节点循环。`--max-rounds` 限制该节点生成的草图或盲证明总数，默认 3；每次盲证明也占一次额度。`--max-depth` 限制子 gap 深度，默认 4。`--overall-model` 可单独指定 overall agent 的模型。未在限额内完成时记为 `round_limit_reached`。
+
+## 从黎曼猜想顶层展开
+
+不指定 `--source` 和 `--target` 时，入口从 `src/Main.lean` 的 `riemannHypothesis` 开始，按源码中识别出的项目定理引用逐层生成草图：
+
+```bash
+python3 harness/run_sketch_loop.py --max-nodes 8 --max-rounds 3
+```
+
+每个定理节点独立执行上面的单节点循环，**500 英文词限制分别应用于每个节点**。`--max-nodes` 限制本次运行审查的定理节点数；尚未处理的依赖保存在 `harness/rh_trees/<时间>/tree.json` 的 `frontier` 中。树状态为 `frontier_remaining` 或 `source_scan_exhausted`，不会因为根节点草图通过而报告整个 RH 为 `passed`。`--dry-run` 仅显示顶层直接引用，不调用模型。
+
+依赖发现使用源码引用的启发式扫描，可能漏掉由定义、实例或自动化隐含引入的依赖；`source_scan_exhausted` 只表示这次扫描的前沿为空，**不表示 RH 证明完成或经过 Lean 依赖审计**。
 
 草图、overall agent 的决定和每步状态保存在 `harness/runs/`，复核记录保存在 `harness/reviews/`。[`mem_kerPD` 试跑](runs/GlobalTheory_SquareAgree_mem_kerPD_20261127T105607Z/run.json)通过了原草图的两个 gap。2026-11-30 的 [`normPrimes_short_interval_lower` 自然试跑](runs/GlobalTheory_Hk_normPrimes_short_interval_lower_20261130T032218Z/run.json)也在第一次复核通过。随后在[受控分支试验](runs/GlobalTheory_Hk_normPrimes_short_interval_lower_20261130T032828Z/run.json)中，首轮草图复用该自然试跑的结果，并人工注入首轮复核失败；真实 overall agent 选择展开 Gap 1，真实子草图生成和独立复核通过，真实父层复核也通过。这个试验验证了后半段的实际模型调用，但没有观察到自然产生的复核失败。

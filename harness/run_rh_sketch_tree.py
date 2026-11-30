@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""Build a bounded tree of per-theorem sketches starting at the RH theorem.
+
+Dependency discovery is source based. The resulting tree is an exploration
+record, not a proof certificate or a complete Lean dependency audit.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from collections import defaultdict, deque
+from datetime import datetime, timezone
+from functools import lru_cache
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+ROOT_TARGET = "riemannHypothesis"
+DECL = re.compile(r"^\s*(?:private\s+|protected\s+|noncomputable\s+)*(?:theorem|lemma)\s+([^\s(:]+)")
+NEXT_COMMAND = re.compile(
+    r"^\s*(?:(?:private|protected|noncomputable)\s+)*(?:theorem|lemma|def|abbrev|"
+    r"instance|namespace|section|end|variable|open|attribute)\b"
+)
+TOKEN = re.compile(r"\b[A-Za-z_][A-Za-z_0-9']*(?:\.[A-Za-z_][A-Za-z_0-9']*)*\b")
+
+
+@lru_cache(maxsize=4096)
+def namespace_at(path: str, line: int) -> str:
+    """Resolve ordinary namespace blocks for an unqualified declaration."""
+    stack: list[tuple[str, str]] = []
+    lines = (ROOT / path).read_text(encoding="utf-8").splitlines()
+    for content in lines[:line - 1]:
+        opened = re.match(r"^\s*(namespace|section)\s*([^\s]*)", content)
+        if opened:
+            stack.append((opened.group(1), opened.group(2)))
+        elif re.match(r"^\s*end(?:\s|$)", content) and stack:
+            stack.pop()
+    return ".".join(name for kind, name in stack if kind == "namespace" and name)
+
+
+def qualified(item: dict) -> dict:
+    if "." in item["name"]:
+        return item
+    namespace = namespace_at(item["source"], item["line"])
+    return {**item, "name": f"{namespace}.{item['name']}" if namespace else item["name"]}
+
+
+def declaration_index() -> dict[str, list[dict]]:
+    """Index project theorem/lemma declarations without loading all source files."""
+    result = subprocess.run(
+        ["rg", "-n", "--no-heading", r"^\s*(?:(?:private|protected|noncomputable)\s+)*(?:theorem|lemma)\s+",
+         "src", "-g", "*.lean"], cwd=ROOT, text=True, capture_output=True, check=True,
+    )
+    index: dict[str, list[dict]] = defaultdict(list)
+    for row in result.stdout.splitlines():
+        path, line, content = row.split(":", 2)
+        match = DECL.match(content)
+        if not match:
+            continue
+        name = match.group(1)
+        index[name.rsplit(".", 1)[-1]].append(
+            {"name": name, "source": path, "line": int(line)}
+        )
+    return index
+
+
+def declaration_body(node: dict) -> str:
+    lines = (ROOT / node["source"]).read_text(encoding="utf-8").splitlines()
+    start = node["line"] - 1
+    end = next((i for i in range(start + 1, len(lines)) if NEXT_COMMAND.match(lines[i])), len(lines))
+    block = "\n".join(lines[start:end])
+    # A proof begins at its first declaration-level ':='. If source parsing
+    # cannot locate one, report it rather than infer an empty dependency set.
+    marker = block.find(":=")
+    if marker < 0:
+        raise ValueError(f"cannot locate proof body for {node['name']} in {node['source']}")
+    return block[marker + 2:]
+
+
+def project_dependencies(node: dict, index: dict[str, list[dict]]) -> tuple[list[dict], list[str]]:
+    body = re.sub(r"/-.*?-/", " ", declaration_body(node), flags=re.S)
+    body = re.sub(r"--[^\n]*", "", body)
+    dependencies: dict[tuple[str, str], dict] = {}
+    ambiguous: set[str] = set()
+    for match in TOKEN.finditer(body):
+        token = match.group().removeprefix("_root_.")
+        basename = token.rsplit(".", 1)[-1]
+        candidates = index.get(basename, [])
+        if not candidates or ("." not in token and len(basename) < 4):
+            continue
+        if "." in token:
+            candidates = [qualified(item) for item in candidates if qualified(item)["name"] == token]
+        else:
+            same_file = [item for item in candidates if item["source"] == node["source"]]
+            if len(same_file) == 1:
+                candidates = [qualified(same_file[0])]
+            elif not any(char.isupper() for char in basename):
+                # An unqualified snake_case name is often a Mathlib theorem or
+                # a local binder. Require an exact same-file declaration here.
+                continue
+            else:
+                candidates = [qualified(item) for item in candidates]
+        candidates = [item for item in candidates if not (
+            item["source"] == node["source"] and item["line"] == node["line"]
+        )]
+        if len(candidates) == 1:
+            item = candidates[0]
+            dependencies[(item["source"], item["name"])] = item
+        elif len(candidates) > 1:
+            ambiguous.add(token)
+    return list(dependencies.values()), sorted(ambiguous)
+
+
+def find_root(index: dict[str, list[dict]]) -> dict:
+    matches = [item for item in index[ROOT_TARGET] if item["source"] == "src/Main.lean"]
+    if len(matches) != 1:
+        raise ValueError("could not locate the unique top-level riemannHypothesis declaration")
+    return matches[0]
+
+
+def run_local(node: dict, args: argparse.Namespace) -> tuple[str, str | None]:
+    command = [sys.executable, str(ROOT / "harness/run_sketch_loop.py"),
+               "--source", str(ROOT / node["source"]), "--target", node["name"],
+               "--max-rounds", str(args.max_rounds), "--max-depth", str(args.max_depth)]
+    if args.force:
+        command.append("--force")
+    if args.model:
+        command += ["--model", args.model]
+    if args.overall_model:
+        command += ["--overall-model", args.overall_model]
+    result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
+    match = re.search(r"^Run: (.+)$", result.stdout, re.M)
+    if match:
+        path = Path(match.group(1)) / "run.json"
+        record = json.loads(path.read_text(encoding="utf-8"))
+        return record["status"], str(path.relative_to(ROOT))
+    if result.returncode:
+        return "error", None
+    # A previous local pass can be reused. It is still only a node-level pass.
+    if "Already passed:" in result.stdout:
+        path = Path(result.stdout.split("Already passed: ", 1)[1].splitlines()[0])
+        return "passed", str(path.relative_to(ROOT))
+    return "error", None
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--max-nodes", type=int, default=8,
+                        help="maximum theorem nodes to review in this invocation")
+    parser.add_argument("--max-rounds", type=int, default=3,
+                        help="maximum sketch generations per theorem node")
+    parser.add_argument("--max-depth", type=int, default=4,
+                        help="maximum informal gap depth per theorem node")
+    parser.add_argument("--model")
+    parser.add_argument("--overall-model")
+    parser.add_argument("--force", action="store_true")
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args(argv)
+    if args.max_nodes < 1 or args.max_rounds < 1 or args.max_depth < 0:
+        parser.error("--max-nodes and --max-rounds must be positive; --max-depth must be nonnegative")
+    index = declaration_index()
+    root = find_root(index)
+    if args.dry_run:
+        deps, ambiguous = project_dependencies(root, index)
+        print(f"Root: {root['name']} ({root['source']})")
+        print("Direct project theorem references: " + ", ".join(d["name"] for d in deps))
+        if ambiguous:
+            print("Ambiguous references: " + ", ".join(ambiguous))
+        print(f"Node budget: {args.max_nodes}; word limit: 500 per node")
+        return
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    directory = ROOT / "harness/rh_trees" / stamp
+    directory.mkdir(parents=True, exist_ok=False)
+    queue = deque([root])
+    seen: set[tuple[str, str]] = set()
+    record = {"schema": "rh-sketch-tree/v1", "root": ROOT_TARGET,
+              "word_limit_per_node": 500, "nodes": [], "frontier": [],
+              "status": "running", "dependency_discovery": "source-reference heuristic",
+              "coverage_note": "References found in proof source; this is not an exhaustive Lean dependency audit"}
+    path = directory / "tree.json"
+    while queue and len(record["nodes"]) < args.max_nodes:
+        node = queue.popleft()
+        key = (node["source"], node["name"])
+        if key in seen:
+            continue
+        seen.add(key)
+        try:
+            deps, ambiguous = project_dependencies(node, index)
+            status, local_run = run_local(node, args)
+            item = {**node, "local_status": status, "local_run": local_run,
+                    "dependencies": [{"name": d["name"], "source": d["source"]} for d in deps],
+                    "ambiguous_references": ambiguous}
+            record["nodes"].append(item)
+            for dep in deps:
+                if (dep["source"], dep["name"]) not in seen:
+                    queue.append(dep)
+        except Exception as exc:
+            record["nodes"].append({**node, "local_status": "error", "error": str(exc)})
+        record["frontier"] = [{"name": d["name"], "source": d["source"]} for d in queue]
+        path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    record["status"] = "frontier_remaining" if queue else "source_scan_exhausted"
+    record["nodes_needing_review"] = [n["name"] for n in record["nodes"]
+                                      if n["local_status"] != "passed" or n.get("ambiguous_references")]
+    path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Tree: {path}\nStatus: {record['status']}\n"
+          f"Reviewed nodes: {len(record['nodes'])}; frontier: {len(queue)}")
+
+
+if __name__ == "__main__":
+    main()

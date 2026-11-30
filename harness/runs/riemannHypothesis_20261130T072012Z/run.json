@@ -1,0 +1,28 @@
+{
+  "schema": "informal-sketch-loop/v2",
+  "target": "riemannHypothesis",
+  "source": "src/Main.lean",
+  "source_sha256": "017645ca448f2fd1f6fd5c4c2cb2c6e96e472725be13f6e180ca6e1574360939",
+  "summarizer_prompt_sha256": "fcbc845b4b73236aadf6a80767279f19414c395a8f4f079bd8c8248961ef7d2d",
+  "overall_prompt_sha256": "1a5eae83230aa9f5622bcc1e4677dcb906b3d0371f6aefe398b1ef99b72f552e",
+  "max_rounds": 1,
+  "max_depth": 4,
+  "rounds": [
+    {
+      "number": 1,
+      "depth": 0,
+      "parent_gap": null,
+      "mode": "source_aware_sketch",
+      "goal": "riemannHypothesis",
+      "status": "passed",
+      "sketch": "harness/runs/riemannHypothesis_20261130T072012Z/round_01/riemannHypothesis_20261130T072012Z_round_01.tex",
+      "gap_numbers": [
+        1
+      ],
+      "word_count": 235,
+      "pdf_compiled": true,
+      "review": "harness/reviews/riemannHypothesis_20261130T072012Z_round_01_20261130T072107Z_9wXHsO"
+    }
+  ],
+  "status": "passed"
+}

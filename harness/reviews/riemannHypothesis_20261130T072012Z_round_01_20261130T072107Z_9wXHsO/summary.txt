@@ -1,0 +1,9 @@
+Run time (UTC): 20261130T072107Z
+Target: riemannHypothesis
+Gap count: 1
+Exit status: 0
+Workspace: /tmp/informal-review.eQNgxrjK
+Sketch SHA-256: 5066befa43993d447b3cccebb0a49d50f6b8f519fbff3291c3c8d0cd6b1bc504
+Input SHA-256: f578396b78b51fd423760be1899b149b1ba00a500ae1650f2d495b2f50c9ebab
+Audit: no tool items observed in JSONL
+Interpretation: behavioral check only; filesystem read access is not blocked.

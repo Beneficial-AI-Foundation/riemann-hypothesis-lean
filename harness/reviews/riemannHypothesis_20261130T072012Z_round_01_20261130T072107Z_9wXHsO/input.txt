@@ -1,0 +1,107 @@
+You are independently checking whether an informal proof sketch can be
+reconstructed. Use only the target and frozen sketch below. Do not call tools,
+search for the original theorem, or use external files. Do not assume the target
+theorem or an equivalent ready-made result.
+
+First assume the exact statements of gaps 1 as temporary premises.
+Using those premises and the sketch's allowed facts, reconstruct the main
+argument to the current goal. Check every intermediate step, quantifier, and
+hypothesis. Report whether this conditional argument closes; identify any
+missing link even if all gaps were assumed true. Do not use the target theorem
+or another unlisted fact as a premise.
+
+Second, try to prove gaps 1 in order. For each gap, give a short,
+checkable informal proof using only the sketch's allowed facts and previously
+proved gaps, plus any independently proved child facts supplied below. If a gap
+fails, state the missing condition or possible counterexample. Mark each gap
+"proved informally", "conditional or doubtful", or "not proved".
+
+Finally, report whether the complete argument closes after discharging every
+gap. A conditional argument can close even when an individual gap remains
+unproved; in that case the complete argument does not close. Do not merely
+assert that any step is obvious.
+
+Target: riemannHypothesis (as stated in the frozen sketch).
+
+Frozen sketch (LaTeX source; mathematical content is the review input):
+
+```tex
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+
+\title{The Riemann Hypothesis from Dirichlet Nonvanishing}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Main line}
+
+The goal of \texttt{riemannHypothesis} is to show that every
+\(s\in\mathbb C\) satisfying
+\[
+\zeta(s)=0,\qquad s\ne1,\qquad
+s\ne-2(n+1)\quad\text{for every }n\in\mathbb Z_{\ge0}
+\]
+has \(\operatorname{Re}s=\tfrac12\).
+
+Apply the imported Dirichlet nonvanishing theorem to the principal
+character \(\chi_1\) modulo \(1\). Since \(L(\chi_1,u)=\zeta(u)\),
+we have \(\zeta(u)\ne0\) whenever \(\operatorname{Re}u>\tfrac12\)
+and \(u\ne1\). This excludes \(\operatorname{Re}s>\tfrac12\).
+
+Suppose \(\operatorname{Re}s<\tfrac12\) and put \(t=1-s\).
+Then \(\operatorname{Re}t>\tfrac12\), so \(t\) avoids the nonpositive
+integers. Since \(\zeta(0)=-\tfrac12\), we have \(s\ne0\) and hence
+\(t\ne1\). The functional equation gives
+\[
+0=\zeta(s)=2(2\pi)^{-t}\Gamma(t)\cos(\pi t/2)\zeta(t).
+\]
+The first factor is nonzero because its power has positive base,
+the gamma factor is nonzero in the right half-plane, and
+\(\zeta(t)\ne0\) by the modulus-\(1\) specialization.
+Gap 1 supplies the remaining nonzero factor. This contradiction
+leaves \(\operatorname{Re}s=\tfrac12\).
+
+\section{Gaps to prove independently}
+
+\paragraph{Gap 1.}
+Let \(s\in\mathbb C\) satisfy \(\operatorname{Re}s<\tfrac12\),
+\(s\ne0\), and \(s\ne-2(n+1)\) for every \(n\in\mathbb Z_{\ge0}\).
+Prove \(\cos(\pi(1-s)/2)\ne0\).
+A cosine zero would give \(s=-2k\) for some \(k\in\mathbb Z\).
+Consider the three possible signs of \(k\). This establishes
+nonvanishing of the cosine factor in the reflected equation.
+
+\section{Allowed facts}
+
+\begin{itemize}
+\item \texttt{allChi}. For every positive integer \(N\), every complex
+Dirichlet character \(\chi\) modulo \(N\), and every \(u\in\mathbb C\)
+with \(\operatorname{Re}u>\tfrac12\) and \(\chi\ne1\) or \(u\ne1\)
+(with the last two conditions taken as a disjunction),
+\(L(\chi,u)\ne0\).
+\item For the principal character \(\chi_1\) modulo \(1\),
+\(L(\chi_1,u)=\zeta(u)\) for all \(u\in\mathbb C\).
+Also, \(\zeta(0)=-\tfrac12\).
+\item For \(t\in\mathbb C\) outside the nonpositive integers and
+with \(t\ne1\),
+\(\zeta(1-t)=2(2\pi)^{-t}\Gamma(t)\cos(\pi t/2)\zeta(t)\).
+\item The gamma function is nonzero for \(\operatorname{Re}t>0\).
+For \(a>0\) and \(w\in\mathbb C\),
+\(a^w=\exp(w\log a)\ne0\).
+The complex zeros of cosine are precisely
+\(\pi(2k+1)/2\) for \(k\in\mathbb Z\).
+\end{itemize}
+
+\end{document}
+```
+
+Return only a JSON object. Put the argument under the temporary gap premises
+in conditional_argument and its result in conditional_argument_closes. Then
+give one gap_reviews entry per numbered gap, in order, with the actual informal
+proof or failed attempt in each proof field. Put the final reconstructed
+argument in full_argument and concrete problems in issues. Set
+full_argument_closes to true only if the conditional argument closes and every
+gap has been proved.

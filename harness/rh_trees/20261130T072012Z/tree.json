@@ -1,0 +1,31 @@
+{
+  "schema": "rh-sketch-tree/v1",
+  "root": "riemannHypothesis",
+  "word_limit_per_node": 500,
+  "nodes": [
+    {
+      "name": "riemannHypothesis",
+      "source": "src/Main.lean",
+      "line": 4,
+      "local_status": "passed",
+      "local_run": "harness/runs/riemannHypothesis_20261130T072012Z/run.json",
+      "dependencies": [
+        {
+          "name": "rhOfAll",
+          "source": "src/Supplements/Kernels/MainTheorems.lean"
+        }
+      ],
+      "ambiguous_references": []
+    }
+  ],
+  "frontier": [
+    {
+      "name": "rhOfAll",
+      "source": "src/Supplements/Kernels/MainTheorems.lean"
+    }
+  ],
+  "status": "frontier_remaining",
+  "dependency_discovery": "source-reference heuristic",
+  "coverage_note": "References found in proof source; this is not an exhaustive Lean dependency audit",
+  "nodes_needing_review": []
+}
