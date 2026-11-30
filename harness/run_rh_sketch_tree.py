@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a bounded tree of per-theorem sketches starting at the RH theorem.
+"""Build a tree of per-theorem sketches starting at the RH theorem.
 
 Dependency discovery is source based. The resulting tree is an exploration
 record, not a proof certificate or a complete Lean dependency audit.
@@ -149,8 +149,6 @@ def run_local(node: dict, args: argparse.Namespace) -> tuple[str, str | None]:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--max-nodes", type=int, default=8,
-                        help="maximum theorem nodes to review in this invocation")
     parser.add_argument("--max-rounds", type=int, default=3,
                         help="maximum sketch generations per theorem node")
     parser.add_argument("--max-depth", type=int, default=4,
@@ -160,8 +158,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
-    if args.max_nodes < 1 or args.max_rounds < 1 or args.max_depth < 0:
-        parser.error("--max-nodes and --max-rounds must be positive; --max-depth must be nonnegative")
+    if args.max_rounds < 1 or args.max_depth < 0:
+        parser.error("--max-rounds must be positive; --max-depth must be nonnegative")
     index = declaration_index()
     root = find_root(index)
     if args.dry_run:
@@ -170,7 +168,7 @@ def main(argv: list[str] | None = None) -> None:
         print("Direct project theorem references: " + ", ".join(d["name"] for d in deps))
         if ambiguous:
             print("Ambiguous references: " + ", ".join(ambiguous))
-        print(f"Node budget: {args.max_nodes}; word limit: 500 per node")
+        print("Word limit: 500 per node")
         return
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     directory = ROOT / "harness/rh_trees" / stamp
@@ -182,7 +180,7 @@ def main(argv: list[str] | None = None) -> None:
               "status": "running", "dependency_discovery": "source-reference heuristic",
               "coverage_note": "References found in proof source; this is not an exhaustive Lean dependency audit"}
     path = directory / "tree.json"
-    while queue and len(record["nodes"]) < args.max_nodes:
+    while queue:
         node = queue.popleft()
         key = (node["source"], node["name"])
         if key in seen:

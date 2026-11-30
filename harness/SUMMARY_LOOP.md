@@ -28,10 +28,10 @@ python3 harness/run_sketch_loop.py --source src/path/to/Target.lean --target Nam
 不指定 `--source` 和 `--target` 时，入口从 `src/Main.lean` 的 `riemannHypothesis` 开始，按源码中识别出的项目定理引用逐层生成草图：
 
 ```bash
-python3 harness/run_sketch_loop.py --max-nodes 8 --max-rounds 3
+python3 harness/run_sketch_loop.py --max-rounds 3
 ```
 
-每个定理节点独立执行上面的单节点循环，**500 英文词限制分别应用于每个节点**。`--max-nodes` 限制本次运行审查的定理节点数；尚未处理的依赖保存在 `harness/rh_trees/<时间>/tree.json` 的 `frontier` 中。树状态为 `frontier_remaining` 或 `source_scan_exhausted`，不会因为根节点草图通过而报告整个 RH 为 `passed`。`--dry-run` 仅显示顶层直接引用，不调用模型。
+每个定理节点独立执行上面的单节点循环，**500 英文词限制分别应用于每个节点**。程序会持续处理扫描发现的项目定理，直到待处理队列为空；运行期间的待处理依赖保存在 `harness/rh_trees/<时间>/tree.json` 的 `frontier` 中。完成扫描后树状态为 `source_scan_exhausted`，不会因为根节点草图通过而报告整个 RH 为 `passed`。`--dry-run` 仅显示顶层直接引用，不调用模型。
 
 依赖发现使用源码引用的启发式扫描，可能漏掉由定义、实例或自动化隐含引入的依赖；`source_scan_exhausted` 只表示这次扫描的前沿为空，**不表示 RH 证明完成或经过 Lean 依赖审计**。
 

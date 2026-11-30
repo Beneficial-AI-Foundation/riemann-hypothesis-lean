@@ -1,4 +1,4 @@
-"""Check that the RH tree keeps upstream theorems on its frontier."""
+"""Check that the RH tree processes upstream theorems."""
 
 import json
 import tempfile
@@ -33,7 +33,7 @@ class RhSketchTreeTest(unittest.TestCase):
                 self.assertEqual([item["name"] for item in deps], ["Foo.bar"])
                 self.assertEqual(ambiguous, [])
 
-    def test_local_pass_does_not_pass_tree_with_frontier(self):
+    def test_local_pass_continues_to_upstream_theorem(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "harness").mkdir()
@@ -48,12 +48,14 @@ class RhSketchTreeTest(unittest.TestCase):
                   patch.object(tree, "find_root", return_value=top),
                   patch.object(tree, "project_dependencies", side_effect=dependencies),
                   patch.object(tree, "run_local", return_value=("passed", "local/run.json"))):
-                tree.main(["--max-nodes", "1"])
+                tree.main([])
             record = json.loads(next((root / "harness/rh_trees").glob("*/tree.json"))
                                 .read_text(encoding="utf-8"))
-            self.assertEqual(record["status"], "frontier_remaining")
-            self.assertEqual(record["frontier"][0]["name"], "rhOfAll")
-            self.assertEqual(record["nodes"][0]["local_status"], "passed")
+            self.assertEqual(record["status"], "source_scan_exhausted")
+            self.assertEqual(record["frontier"], [])
+            self.assertEqual([node["name"] for node in record["nodes"]],
+                             ["riemannHypothesis", "rhOfAll"])
+            self.assertTrue(all(node["local_status"] == "passed" for node in record["nodes"]))
             self.assertEqual(record["word_limit_per_node"], 500)
 
 

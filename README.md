@@ -66,8 +66,9 @@ The input, sketch, verdict, and logs from each round are saved under
 explicit-target invocation works on one theorem. With neither `--source` nor
 `--target`, the command now starts at `riemannHypothesis` in `src/Main.lean`
 and follows project theorem references. The 500-word limit applies separately
-to each theorem node. Set `--max-nodes` to bound the run and inspect the
-remaining frontier in `harness/rh_trees/<timestamp>/tree.json`. This source
+to each theorem node. The run continues through the discovered references;
+progress and the remaining frontier are recorded in
+`harness/rh_trees/<timestamp>/tree.json`. This source
 scan is exploratory and is not an exhaustive Lean dependency audit.
 A passed target is skipped on later invocations unless `--force` is given.
 
