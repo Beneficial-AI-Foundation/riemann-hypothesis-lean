@@ -301,6 +301,16 @@ def main() -> None:
     }
     write_json(run_dir / "run.json", run)
     next_gap = 1
+    reported_rounds: set[int] = set()
+
+    def progress(number: int, message: str) -> None:
+        print(f"[{args.target} 第 {number}/{args.max_rounds} 轮] {message}", flush=True)
+
+    def finish_round(record: dict) -> None:
+        number = record["number"]
+        if number not in reported_rounds:
+            progress(number, f"结束：{record['status']}")
+            reported_rounds.add(number)
 
     def save() -> None:
         write_json(run_dir / "run.json", run)
@@ -356,6 +366,10 @@ def main() -> None:
                             "goal": goal, "status": "generating"}
             run["rounds"].append(record)
             save()
+            task = (f"盲证 Gap {parent_gap}" if blind else
+                    f"生成 Gap {parent_gap} 的子草图" if parent_gap is not None else
+                    "生成定理草图")
+            progress(number, f"开始：{task}；深度 {depth}")
             sketch = codex_generate(prompt, round_dir, args.model, blind=blind,
                                     source=source if blind else None)
             if digest(source.read_bytes()) != source_hash:
@@ -370,6 +384,7 @@ def main() -> None:
                 record.update(status="invalid_sketch", issue=str(exc))
                 feedback = f"Previous draft:\n{sketch}\nValidation failure: {exc}\n"
                 save()
+                finish_round(record)
                 continue
             next_gap += len(numbers)
             metadata = {
@@ -385,6 +400,7 @@ def main() -> None:
             record.update(status="reviewing", sketch=str(sketch_path.relative_to(ROOT)),
                           gap_numbers=numbers, word_count=words, pdf_compiled=True)
             save()
+            progress(number, f"草图已生成；复核 {len(numbers)} 个 Gap")
             goal_file = None
             if parent_gap is not None:
                 goal_file = round_dir / "parent_goal.txt"
@@ -406,6 +422,7 @@ def main() -> None:
                         f"Gap {n} has been independently proved as follows:\n{proof}"
                         for n, proof in sorted(proved_facts.items())
                     ) + "\n", encoding="utf-8")
+                progress(number, f"开始第 {review_number} 次独立复核")
                 verdict = review_sketch(sketch_path, review_dir, numbers, goal_file, facts_file)
                 write_json(review_dir / "verdict.json", verdict)
                 record["review"] = verdict["review_dir"]
@@ -420,6 +437,7 @@ def main() -> None:
                     metadata["review_record"] = verdict["review_dir"]
                     write_json(metadata_path, metadata)
                     save()
+                    finish_round(record)
                     proof = "\n\n".join(
                         [f"Gap {item['number']} proof:\n{item['proof']}"
                          for item in verdict["gap_reviews"]]
@@ -458,6 +476,7 @@ def main() -> None:
                         + json.dumps(proved_facts, indent=2, ensure_ascii=False)
                         + f"\n\nMost recent failed child attempt:\n{child_failure or 'None'}\n"
                     )
+                    progress(number, "复核未通过；请求整体决策")
                     decision = overall_decide(decision_prompt, decision_dir, failed,
                                               expandable, args.overall_model)
                     record.setdefault("overall_decisions", []).append({
@@ -465,6 +484,7 @@ def main() -> None:
                     })
                     save()
                     if decision["action"] == "revise_sketch":
+                        progress(number, "整体决策：修订草图")
                         feedback = (
                             f"Previous sketch:\n{sketch}\n\nIndependent review verdict:\n"
                             + json.dumps(verdict, indent=2, ensure_ascii=False)
@@ -475,6 +495,7 @@ def main() -> None:
                         )
                         break
                     selected = decision["gap_number"]
+                    progress(number, f"整体决策：展开 Gap {selected}")
                     record.update(status="expanding_gap", selected_gap=selected)
                     save()
                     child_goal = f"Gap {selected}: {gap_text(sketch, selected)}"
@@ -499,6 +520,7 @@ def main() -> None:
             metadata["review_record"] = record["review"]
             write_json(metadata_path, metadata)
             save()
+            finish_round(record)
         return False, feedback
 
     try:
@@ -507,6 +529,10 @@ def main() -> None:
     except Exception as exc:
         run["status"] = "error"
         run["error"] = str(exc)
+        if run["rounds"]:
+            record = run["rounds"][-1]
+            if record["number"] not in reported_rounds:
+                progress(record["number"], f"结束：出错（{exc}）")
         raise
     finally:
         write_json(run_dir / "run.json", run)

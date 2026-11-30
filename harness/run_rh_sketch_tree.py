@@ -132,17 +132,26 @@ def run_local(node: dict, args: argparse.Namespace) -> tuple[str, str | None]:
         command += ["--model", args.model]
     if args.overall_model:
         command += ["--overall-model", args.overall_model]
-    result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
-    match = re.search(r"^Run: (.+)$", result.stdout, re.M)
+    markers: list[str] = []
+    with subprocess.Popen(command, cwd=ROOT, text=True, stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT, bufsize=1) as process:
+        assert process.stdout is not None
+        for line in process.stdout:
+            print(line, end="", flush=True)
+            if line.startswith(("Run: ", "Already passed: ")):
+                markers.append(line)
+        returncode = process.wait()
+    output = "".join(markers)
+    match = re.search(r"^Run: (.+)$", output, re.M)
     if match:
         path = Path(match.group(1)) / "run.json"
         record = json.loads(path.read_text(encoding="utf-8"))
         return record["status"], str(path.relative_to(ROOT))
-    if result.returncode:
+    if returncode:
         return "error", None
     # A previous local pass can be reused. It is still only a node-level pass.
-    if "Already passed:" in result.stdout:
-        path = Path(result.stdout.split("Already passed: ", 1)[1].splitlines()[0])
+    if "Already passed:" in output:
+        path = Path(output.split("Already passed: ", 1)[1].splitlines()[0])
         return "passed", str(path.relative_to(ROOT))
     return "error", None
 
@@ -151,6 +160,8 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--max-rounds", type=int, default=3,
                         help="maximum sketch generations per theorem node")
+    parser.add_argument("--max-nodes", type=int,
+                        help="maximum theorem nodes to process in this tree run (default: unlimited)")
     parser.add_argument("--max-depth", type=int, default=4,
                         help="maximum informal gap depth per theorem node")
     parser.add_argument("--model")
@@ -160,6 +171,8 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     if args.max_rounds < 1 or args.max_depth < 0:
         parser.error("--max-rounds must be positive; --max-depth must be nonnegative")
+    if args.max_nodes is not None and args.max_nodes < 1:
+        parser.error("--max-nodes must be positive")
     index = declaration_index()
     root = find_root(index)
     if args.dry_run:
@@ -176,16 +189,20 @@ def main(argv: list[str] | None = None) -> None:
     queue = deque([root])
     seen: set[tuple[str, str]] = set()
     record = {"schema": "rh-sketch-tree/v1", "root": ROOT_TARGET,
+              "max_nodes": args.max_nodes,
               "word_limit_per_node": 500, "nodes": [], "frontier": [],
               "status": "running", "dependency_discovery": "source-reference heuristic",
               "coverage_note": "References found in proof source; this is not an exhaustive Lean dependency audit"}
     path = directory / "tree.json"
-    while queue:
+    print(f"依赖树运行记录：{path}", flush=True)
+    while queue and (args.max_nodes is None or len(record["nodes"]) < args.max_nodes):
         node = queue.popleft()
         key = (node["source"], node["name"])
         if key in seen:
             continue
         seen.add(key)
+        print(f"[依赖树节点 {len(record['nodes']) + 1}] 开始：{node['name']}；"
+              f"待处理 {len(queue)} 个", flush=True)
         try:
             deps, ambiguous = project_dependencies(node, index)
             status, local_run = run_local(node, args)
@@ -198,9 +215,11 @@ def main(argv: list[str] | None = None) -> None:
                     queue.append(dep)
         except Exception as exc:
             record["nodes"].append({**node, "local_status": "error", "error": str(exc)})
+        print(f"[依赖树节点 {len(record['nodes'])}] 结束：{node['name']}；"
+              f"状态 {record['nodes'][-1]['local_status']}；待处理 {len(queue)} 个", flush=True)
         record["frontier"] = [{"name": d["name"], "source": d["source"]} for d in queue]
         path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    record["status"] = "frontier_remaining" if queue else "source_scan_exhausted"
+    record["status"] = "node_limit_reached" if queue else "source_scan_exhausted"
     record["nodes_needing_review"] = [n["name"] for n in record["nodes"]
                                       if n["local_status"] != "passed" or n.get("ambiguous_references")]
     path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

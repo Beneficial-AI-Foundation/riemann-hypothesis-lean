@@ -1,10 +1,12 @@
 """Exercise the parent-gap-child review sequence without calling Codex."""
 
 import json
+import io
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -80,7 +82,14 @@ class SketchLoopTest(unittest.TestCase):
                   patch.object(loop, "compile_sketch"),
                   patch.object(loop, "word_count", return_value=20),
                   patch.object(sys, "argv", argv)):
-                loop.main()
+                output = io.StringIO()
+                with redirect_stdout(output):
+                    loop.main()
+
+            self.assertIn("第 1/2 轮] 开始：生成定理草图", output.getvalue())
+            self.assertIn("第 1/2 轮] 结束：passed", output.getvalue())
+            self.assertIn("第 2/2 轮] 开始：盲证 Gap 1", output.getvalue())
+            self.assertIn("第 2/2 轮] 结束：passed", output.getvalue())
 
             record = json.loads(next((root / "harness/runs").glob("*/run.json"))
                                 .read_text(encoding="utf-8"))
