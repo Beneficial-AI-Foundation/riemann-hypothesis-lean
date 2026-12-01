@@ -17,8 +17,10 @@ from pathlib import Path
 
 try:
     from .allowed_facts import inventory
+    from .fact_audit import audit as audit_allowed_facts
 except ImportError:
     from allowed_facts import inventory
+    from fact_audit import audit as audit_allowed_facts
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -292,14 +294,14 @@ def main() -> None:
             if (record.get("target") == args.target
                     and record.get("source_sha256") == source_hash
                     and record.get("summarizer_prompt_sha256") == digest(prompt_bytes)
-                    and record.get("schema") == "informal-sketch-loop/v3"
+                    and record.get("schema") == "informal-sketch-loop/v6"
                     and record.get("status") == "local_informal_passed"):
                 print(f"Already passed: {prior}\nUse --force to repeat, or select another target.")
                 return
     run_dir = ROOT / "harness/runs" / f"{slug}_{stamp}"
     run_dir.mkdir(parents=True, exist_ok=False)
     run = {
-        "schema": "informal-sketch-loop/v3", "target": args.target,
+        "schema": "informal-sketch-loop/v6", "target": args.target,
         "source": str(source.relative_to(ROOT)) if source.is_relative_to(ROOT) else str(source),
         "source_sha256": source_hash, "summarizer_prompt_sha256": digest(prompt_bytes),
         "overall_prompt_sha256": digest(overall_prompt_bytes),
@@ -361,6 +363,7 @@ def main() -> None:
                     "of at most 500 English words with sections Main line and Allowed facts. "
                     "Give a complete informal proof of the exact goal, with no new gaps, sorry, or assumed "
                     "intermediate claims. Do not include a Gaps to prove independently section. "
+                    "If there are no Allowed facts, leave that section empty without a list or macros. "
                     "Output only LaTeX source.\n\n"
                     f"Exact goal: {goal}\n\nParent sketch for notation and allowed facts:\n"
                     f"```tex\n{parent_sketch}\n```\n"
@@ -394,13 +397,28 @@ def main() -> None:
                 save()
                 finish_round(record)
                 continue
+            progress(number, "核验 Allowed facts 的描述与 Lean 声明")
+            fact_audit_dir = round_dir / "fact_audit"
+            facts_ok, allowed_facts, fact_issue = audit_allowed_facts(
+                allowed_facts, args.target, fact_audit_dir, args.overall_model)
+            record.update(allowed_facts=allowed_facts,
+                          fact_audit=str(fact_audit_dir.relative_to(ROOT)))
+            if not facts_ok:
+                record.update(status="invalid_allowed_facts", issue=fact_issue)
+                feedback = (f"Previous draft:\n{sketch}\nAllowed facts audit failure: "
+                            f"{fact_issue}\nRevise the claims or the main route; do not assume "
+                            "the missing stronger result.\n")
+                save()
+                finish_round(record)
+                continue
             next_gap += len(numbers)
             metadata = {
-                "schema": "informal-proof-sketch/v3", "target": goal,
+                "schema": "informal-proof-sketch/v6", "target": goal,
                 "source_file": run["source"], "source_sha256": source_hash,
                 "format": "latex", "sketch_sha256": digest(sketch_path.read_bytes()),
                 "gap_count": len(numbers), "gap_numbers": numbers,
                 "allowed_facts": allowed_facts,
+                "fact_audit_status": "passed", "fact_audit": record["fact_audit"],
                 "word_count": words, "pdf_compiled": True,
                 "review_status": "draft_not_reviewed",
             }

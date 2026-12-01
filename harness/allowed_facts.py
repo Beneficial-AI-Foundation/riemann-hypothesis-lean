@@ -32,6 +32,8 @@ def inventory(sketch: str, target: str) -> list[dict]:
         raw = tail[match.end():entries[i + 1].start() if i + 1 < len(entries) else None]
         claim = re.sub(r"\\(?:begin|end)\{(?:itemize|enumerate)\}", "", raw).strip()
         kind, name = match.groups()
+        if kind != "theorem":
+            raise ValueError(f"{kind} Allowed facts are unsupported; prove claims as numbered gaps")
         name = name.strip()
         wrapped = re.fullmatch(r"\\texttt\{\\detokenize\{([^{}]+)\}\}", name)
         if wrapped:
@@ -46,6 +48,4 @@ def inventory(sketch: str, target: str) -> list[dict]:
         else:
             result.append({"kind": kind, "lean_name": name if kind != "background" else None,
                            "claim": claim, "audit_status": "pending" if kind != "background" else "trusted_background"})
-    if not result:
-        raise ValueError("Allowed facts must contain at least one labeled item")
     return result

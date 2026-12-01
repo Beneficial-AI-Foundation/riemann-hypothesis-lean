@@ -22,10 +22,17 @@ class AllowedFactsTest(unittest.TestCase):
             inventory(sketch(r"\item[theorem: Foo.target] The goal."), "Foo.target")
 
     def test_free_prose_remains_unresolved(self):
-        facts = inventory(sketch("Assume a difficult theorem.\n"
-                                 r"\item[background: basic] Elementary arithmetic."), "Foo.target")
-        self.assertEqual([fact["audit_status"] for fact in facts],
-                         ["pending", "trusted_background"])
+        facts = inventory(sketch("Assume a difficult theorem."), "Foo.target")
+        self.assertEqual([fact["audit_status"] for fact in facts], ["pending"])
+
+    def test_background_claim_must_be_a_gap(self):
+        with self.assertRaisesRegex(ValueError, "prove claims as numbered gaps"):
+            inventory(sketch(r"\item[background: basic] Elementary arithmetic."), "Foo.target")
+
+    def test_no_named_prerequisites_is_allowed(self):
+        self.assertEqual(inventory(sketch(""), "Foo.target"), [])
+        self.assertEqual(inventory("\\section*{Allowed facts}\n\\end{document}",
+                                   "Foo.target"), [])
 
     def test_project_theorem_binds_to_one_declaration_and_queues_it(self):
         with tempfile.TemporaryDirectory() as directory:

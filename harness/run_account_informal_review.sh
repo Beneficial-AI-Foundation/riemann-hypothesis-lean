@@ -34,6 +34,11 @@ if [[ ! -f "$sketch" || ! -f "$metadata" ]]; then
   printf 'Sketch and matching metadata JSON are required: %s\n' "$sketch" >&2
   exit 1
 fi
+if [[ "$(jq -r '.schema' "$metadata")" == "informal-proof-sketch/v6" ]] &&
+   [[ "$(jq -r '.fact_audit_status' "$metadata")" != "passed" ]]; then
+  printf 'Allowed facts audit must pass before sketch review.\n' >&2
+  exit 1
+fi
 target="$(jq -er '.target' "$metadata")"
 gap_count="$(jq -er '.gap_count' "$metadata")"
 gap_numbers="$(jq -r 'if .gap_numbers then .gap_numbers | map(tostring) | join(", ") else [range(1; .gap_count + 1)] | map(tostring) | join(", ") end' "$metadata")"
@@ -64,8 +69,9 @@ fi
 You are independently checking a complete informal proof with no gaps. Use
 only the exact goal, the frozen proof, and its allowed facts. Do not call tools,
 read files, search for the original theorem, or assume the goal as a premise.
-Check each step, hypothesis, and quantifier. Report whether the complete
-argument proves the goal, and identify any missing step.
+Check each step, hypothesis, and quantifier using only the listed named
+prerequisites, definitions, foundational logic and field axioms. Report
+whether the complete argument proves the goal, and identify any missing step.
 EOF
   else
   cat <<EOF
@@ -75,22 +81,23 @@ search for the original theorem, or use external files. Do not assume the target
 theorem or an equivalent ready-made result.
 
 First assume the exact statements of gaps $gap_numbers as temporary premises.
-Using those premises and the sketch's allowed facts, reconstruct the main
-argument to the current goal. Check every intermediate step, quantifier, and
-hypothesis. Report whether this conditional argument closes; identify any
+Using those premises and the sketch's named Allowed facts, reconstruct the
+main argument to the current goal. Check every intermediate step, quantifier,
+and hypothesis. Report whether this conditional argument closes; identify any
 missing link even if all gaps were assumed true. Do not use the target theorem
 or another unlisted fact as a premise.
 
 Second, try to prove gaps $gap_numbers in order. For each gap, give a short,
-checkable informal proof using only the sketch's allowed facts and previously
-proved gaps, plus any independently proved child facts supplied below. If a gap
-fails, state the missing condition or possible counterexample. Mark each gap
+checkable informal proof using definitions, foundational logic and field
+axioms, named Allowed facts and previously proved gaps, plus any independently
+proved child facts supplied below. If a gap fails, state the missing condition
+or possible counterexample. Mark each gap
 "proved informally", "conditional or doubtful", or "not proved".
 
 Finally, report whether the complete argument closes after discharging every
-gap. A conditional argument can close even when an individual gap remains
-unproved; in that case the complete argument does not close. Do not merely
-assert that any step is obvious.
+gap. A conditional argument can close even when an
+individual obligation remains unproved; in that case the complete argument
+does not close. Do not merely assert that any step is obvious.
 
 Target: $target (as stated in the frozen sketch).
 
@@ -118,7 +125,7 @@ EOF
 
 Return only a JSON object. Set conditional_argument to the proof audit and
 conditional_argument_closes to whether the proof reaches the goal without
-additional assumptions. Set gap_reviews to an empty array. Put the final
+additional gap assumptions. Set gap_reviews to an empty array. Put the final
 reconstructed proof in full_argument and concrete problems in issues.
 Set full_argument_closes to true only when the proof is complete.
 EOF

@@ -11,7 +11,15 @@ __pycache__/
 *.olean.private
 *.trace
 
-# LaTeX output and build artifacts (keep .tex sources)
+# Generated LaTeX, JSON, and text files
+*.tex
+*.latex
+*.json
+*.jsonl
+*.txt
+!harness/prompts/*.schema.json
+
+# LaTeX output and build artifacts
 *.pdf
 *.aux
 *.bbl

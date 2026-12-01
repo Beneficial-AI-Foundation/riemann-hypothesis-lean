@@ -71,9 +71,14 @@ progress and the remaining frontier are recorded in
 `harness/rh_trees/<timestamp>/tree.json`. New sketches inventory each
 `Allowed facts` item. Project theorem names that resolve uniquely are added
 to the dependency queue; unresolved names and prose remain pending. The
-single-node result is `local_informal_passed`, while the tree records
+loop now checks each named fact's written Lean declaration in a separate,
+tool-free review before starting the main-line and numbered-gap review.
+Background claims must instead be stated as numbered gaps. A
+mismatch or uncertain match sends the sketch back for revision. This checks
+the wording of a premise, not the proof of its upstream theorem or its
+elaborated kernel type. The single-node result is `local_informal_passed`, while the tree records
 `pending_dependencies`, `unresolved_facts`, and a separate `overall_status`.
-Name resolution does not verify that the prose claim matches the Lean type,
+The informal claim review does not verify the elaborated Lean type,
 and source scanning is not an exhaustive Lean dependency audit. A locally
 passed target is skipped on later invocations unless `--force` is given.
 

@@ -144,10 +144,14 @@ def resolve_allowed_facts(facts: list[dict], index: dict[str, list[dict]],
             elif len(matches) == 1:
                 candidate = matches[0]
                 source = ROOT / candidate["source"]
+                source_hash = hashlib.sha256(source.read_bytes()).hexdigest()
+                prior_match = item.get("claim_match_status")
+                if item.get("source_sha256") != source_hash:
+                    prior_match = None
                 item.update(source=candidate["source"], line=candidate["line"],
-                            source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+                            source_sha256=source_hash,
                             lean_declaration=declaration_statement(candidate),
-                            lean_type=None, claim_match_status="pending",
+                            lean_type=None, claim_match_status=prior_match or "pending",
                             audit_status="pending_dependency", verification_level=None)
                 dependencies.append(candidate)
             else:
