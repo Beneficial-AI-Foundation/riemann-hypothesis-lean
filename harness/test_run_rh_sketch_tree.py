@@ -9,9 +9,50 @@ from pathlib import Path
 from unittest.mock import patch
 
 from harness import run_rh_sketch_tree as tree
+from harness import link_sketches
+from harness.allowed_facts import inventory
 
 
 class RhSketchTreeTest(unittest.TestCase):
+    def test_allowed_fact_links_to_generated_child_and_remains_parseable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            parent_dir = root / "harness/runs/parent/round_01"
+            child_dir = root / "harness/runs/child/round_01"
+            parent_dir.mkdir(parents=True)
+            child_dir.mkdir(parents=True)
+            source = (r"\documentclass{article}" + "\n" + r"\begin{document}" + "\n"
+                      + r"\section*{Allowed facts}" + "\n"
+                      + r"\item[theorem: \texttt{\detokenize{Child.fact}}] The fact." + "\n"
+                      + r"\item[theorem: Missing.fact] Unresolved." + "\n"
+                      + r"\end{document}" + "\n")
+            (parent_dir / "generator_answer.tex").write_text(source, encoding="utf-8")
+            parent = parent_dir / "parent_round_01.tex"
+            parent.write_text(source, encoding="utf-8")
+            child = child_dir / "child_round_01.tex"
+            child.write_text(source, encoding="utf-8")
+            for name in ("parent", "child"):
+                run_dir = root / f"harness/runs/{name}"
+                (run_dir / "run.json").write_text(json.dumps({"rounds": [{"number": 1,
+                    "parent_gap": None}]}), encoding="utf-8")
+            tree_path = root / "tree.json"
+            tree_path.write_text(json.dumps({"nodes": [
+                {"name": "Parent", "local_run": "harness/runs/parent/run.json"},
+                {"name": "Child.fact", "local_run": "harness/runs/child/run.json"}]}),
+                encoding="utf-8")
+            with patch.object(link_sketches, "compile_sketch") as compile_pdf:
+                links = link_sketches.link_tree(tree_path, root)
+                link_sketches.link_tree(tree_path, root)
+            linked = parent.read_text(encoding="utf-8")
+            self.assertEqual(links[str(parent.relative_to(root))], ["Child.fact"])
+            self.assertIn(r"\usepackage{hyperref}", linked)
+            self.assertIn(r"\href{run:../../child/round_01/child_round_01.tex}", linked)
+            self.assertEqual(linked.count("[open LaTeX sketch]"), 1)
+            self.assertIn(r"\item[theorem: Missing.fact] Unresolved.", linked)
+            self.assertEqual([fact.get("lean_name") for fact in inventory(linked, "Parent")],
+                             ["Child.fact", "Missing.fact"])
+            self.assertEqual(compile_pdf.call_count, 1)
+
     def test_local_round_progress_is_forwarded(self):
         class Process:
             def __init__(self, root):

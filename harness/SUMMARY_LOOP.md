@@ -39,4 +39,6 @@ python3 harness/run_sketch_loop.py --max-rounds 3
 
 依赖发现使用源码引用的启发式扫描，可能漏掉由定义、实例或自动化隐含引入的依赖；`source_scan_exhausted` 只表示这次扫描的前沿为空，**不表示 RH 证明完成或经过 Lean 依赖审计**。
 
+树运行结束时，脚本会在各轮草图的 `Allowed facts` 中为已生成子定理草图添加 `[open LaTeX sketch]` 链接，并重新编译 PDF。链接指向相对于父草图 PDF 的子定理 `.tex` 文件；PDF 阅读器可能要求确认打开本地文件。尚未生成草图或无法解析的事实保持无链接。已有树运行可执行 `python3 harness/link_sketches.py harness/rh_trees/<时间>/tree.json` 补写链接；原始生成内容保存在每轮的 `generator_answer.tex`。
+
 草图、overall agent 的决定和每步状态保存在 `harness/runs/`，复核记录保存在 `harness/reviews/`。[`mem_kerPD` 试跑](runs/GlobalTheory_SquareAgree_mem_kerPD_20261127T105607Z/run.json)通过了原草图的两个 gap。2026-11-30 的 [`normPrimes_short_interval_lower` 自然试跑](runs/GlobalTheory_Hk_normPrimes_short_interval_lower_20261130T032218Z/run.json)也在第一次复核通过。随后在[受控分支试验](runs/GlobalTheory_Hk_normPrimes_short_interval_lower_20261130T032828Z/run.json)中，首轮草图复用该自然试跑的结果，并人工注入首轮复核失败；真实 overall agent 选择展开 Gap 1，真实子草图生成和独立复核通过，真实父层复核也通过。这个试验验证了后半段的实际模型调用，但没有观察到自然产生的复核失败。

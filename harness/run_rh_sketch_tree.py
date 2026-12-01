@@ -336,6 +336,11 @@ def main(argv: list[str] | None = None) -> None:
     record["cycles"] = cycles
     record["overall_status"] = states.get(ROOT_TARGET, "local_review_failed")
     path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    try:
+        from .link_sketches import link_tree
+    except ImportError:
+        from link_sketches import link_tree
+    link_tree(path, ROOT)
     print(f"Tree: {path}\nStatus: {record['status']}\n"
           f"Reviewed nodes: {len(record['nodes'])}; frontier: {len(queue)}")
 
